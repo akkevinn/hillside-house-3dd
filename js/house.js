@@ -2,6 +2,7 @@
 // model can be rebuilt live when dimensions change. Units = metres.
 import * as THREE from 'three';
 import { box, mat, spiralStair, PAL } from './furniture.js';
+import { buildFacade, facadeMaterials, worldUV } from './facade.js';
 
 export const DEFAULTS = {
   W: 5.0,          // width
@@ -80,8 +81,11 @@ function wall(group, axis, fixed, a, b, y0, height, openings = [], material) {
   const place = (lo, hi, yLo, yHi) => {
     if (hi - lo < 0.002 || yHi - yLo < 0.002) return;
     const len = hi - lo, h = yHi - yLo, mid = (lo + hi) / 2, ym = (yLo + yHi) / 2;
-    const seg = axis === 'x' ? box(len, h, T, wm, { pos: [mid, ym, fixed] })
-                             : box(T, h, len, wm, { pos: [fixed, ym, mid] });
+    // world-scale UVs so plaster/noise textures keep a constant size on every segment;
+    // `material` may be an array (per-face: [px, nx, py, ny, pz, nz]) for two-sided walls
+    const pos = axis === 'x' ? [mid, ym, fixed] : [fixed, ym, mid];
+    const geo = worldUV(axis === 'x' ? new THREE.BoxGeometry(len, h, T) : new THREE.BoxGeometry(T, h, len), ...pos);
+    const seg = new THREE.Mesh(geo, wm); seg.position.set(...pos); seg.castShadow = seg.receiveShadow = true;
     seg.userData.collide = true;   // solid wall segment — blocks the walker (doorway gaps stay open)
     group.add(seg);
   };
@@ -144,6 +148,10 @@ export function buildHouse(textures = {}, L, version = 'default') {
 
   const extMat = mat(PAL.wallWhite, { rough: 0.95 }); if (TEX.wall) extMat.map = TEX.wall;
   const intMat = mat(0xeae3d6, { rough: 0.95 });
+  // street facade (from the photo of the real house): cream/taupe outside, plain wall inside.
+  // BoxGeometry face order is [px, nx, py, ny, pz, nz]; the street side of an x-wall is -z (nz).
+  const FM = facadeMaterials(TEX);
+  const frontMat = [FM.cream, FM.cream, FM.cream, FM.cream, extMat, FM.cream];
 
   /* lot + grass */
   const lotMat = new THREE.MeshStandardMaterial({ map: TEX.grass || null, color: 0x84a05a, roughness: 1 });
@@ -210,15 +218,16 @@ export function buildHouse(textures = {}, L, version = 'default') {
   }
   finishFloor(groups.structure, L.rooms.wc1.x0, X1, L.rooms.wc1.z0, L.rooms.wc1.z1, FH, TEX.tileBath);
   finishFloor(groups.structure, L.rooms.wc2.x0, L.rooms.wc2.x1, L.rooms.wc2.z0, L.rooms.wc2.z1, FH, TEX.tileBath);
-  finishFloor(groups.grounds, X0, X1, 0, zCar, 0, TEX.paving);
+  finishFloor(groups.grounds, X0, X1, 0, zCar, 0, TEX.carport || TEX.paving);   // grooved concrete carport
   ceiling(groups.structure, X0, X1, zCar, gfBack, FH - 0.02);
   ceiling(groups.structure, X0, X1, zF2, f2Back, 2 * FH - 0.02);
 
   /* ===== GROUND walls ===== */
+  // openings only — frames, glass and the door leaf are built by facade.js
   wall(groups.wallsExt, 'x', zCar, X0, X1, 0, FH, [
-    { from: 0.7, to: 1.6, sill: 0.9, head: 2.2, kind: 'window' },   // window & door swapped
-    { from: 2.0, to: 2.9, sill: 0, head: 2.2, kind: 'door' },
-  ], extMat);
+    { from: 0.85, to: 2.3, sill: 0.95, head: 2.45 },   // window (left, as seen from the street)
+    { from: 2.5, to: 3.2, sill: 0, head: 2.4 },        // front door, right of the house-number pier
+  ], frontMat);
   if (ph2) {
     // back wall pushed out to gfBack; doors dining→kamar, kitchen→taman (garden), kitchen→laundry
     wall(groups.wallsExt, 'x', gfBack, X0, X1, 0, FH, [
@@ -249,9 +258,9 @@ export function buildHouse(textures = {}, L, version = 'default') {
   /* ===== FLOOR 2 walls ===== */
   const y2 = FH;
   wall(groups.wallsExt, 'x', zF2, X0, X1, y2, FH, [
-    { from: 0.7, to: 2.0, sill: 0.9, head: 2.3, kind: 'window' },
-    { from: 2.5, to: 3.6, sill: 0.9, head: 2.3, kind: 'window' },
-  ], extMat);
+    { from: 2.84, to: 3.9, sill: 0.08, head: 2.15 },   // floor-to-ceiling window (master)
+    { from: 4.25, to: 4.7, sill: 0.75, head: 1.55 },   // narrow KM/WC 1 window
+  ], frontMat);
   wall(groups.wallsExt, 'x', f2Back, X0, X1, y2, FH, [
     { from: 0.6, to: 2.2, sill: 0.9, head: 2.3, kind: 'window' },
     { from: W - 1.7, to: W - 0.4, sill: 0.9, head: 2.3, kind: 'window' },
@@ -312,8 +321,7 @@ export function buildHouse(textures = {}, L, version = 'default') {
 
   /* ===== boundary / garden walls ===== */
   const gmat = mat(PAL.wallWarm, { rough: 0.95 }); if (TEX.wall) gmat.map = TEX.wall;
-  wall(groups.wallsExt, 'z', X0, 0, zF2, 0, YARD_H, [], gmat);
-  wall(groups.wallsExt, 'z', X1, 0, zF2, 0, YARD_H, [], gmat);
+  // (front-yard boundary — low wall + breeze-block panel — is built by facade.js)
   // Phase 3 backyard is two-storey, so its side + rear walls run full height to carry the L2
   const ybh = ph3 ? FH : YARD_H, bwmat = ph3 ? extMat : gmat;
   wall(groups.wallsExt, 'z', X0, gfBack, zBL, 0, ybh, [], bwmat);
@@ -321,8 +329,6 @@ export function buildHouse(textures = {}, L, version = 'default') {
   const dx = W, dz = zBR - zBL;
   const back = box(Math.hypot(dx, dz), ybh, T, bwmat, { pos: [W / 2, ybh / 2, (zBL + zBR) / 2] });
   back.rotation.y = -Math.atan2(dz, dx); groups.wallsExt.add(back);
-  groups.wallsExt.add(box(0.25, 1.4, 0.25, gmat, { pos: [0.2, 0.7, 0.1] }));
-  groups.wallsExt.add(box(0.25, 1.4, 0.25, gmat, { pos: [W - 0.2, 0.7, 0.1] }));
 
   /* ===== Phase 2 backyard: left column (kamar/shower/gudang) + laundry + open Taman ===== */
   if (ph2) {
@@ -345,19 +351,12 @@ export function buildHouse(textures = {}, L, version = 'default') {
     }
   }
 
-  /* ===== carport columns + roof parapet ===== */
-  [[0.2, zF2], [W - 0.2, zF2]].forEach(([x, z]) =>
-    groups.structure.add(box(0.22, FH, 0.22, mat(PAL.concrete, { rough: 0.9 }), { pos: [x, FH / 2, z] })));
-  const ph = 0.45, pp = (x0, x1, z0, z1) => {
-    groups.roof.add(box(x1 - x0, ph, T, mat(PAL.wallWhite), { pos: [(x0 + x1) / 2, 2 * FH + ph / 2, z0] }));
-    groups.roof.add(box(x1 - x0, ph, T, mat(PAL.wallWhite), { pos: [(x0 + x1) / 2, 2 * FH + ph / 2, z1] }));
-    groups.roof.add(box(T, ph, z1 - z0, mat(PAL.wallWhite), { pos: [x0, 2 * FH + ph / 2, (z0 + z1) / 2] }));
-    groups.roof.add(box(T, ph, z1 - z0, mat(PAL.wallWhite), { pos: [x1, 2 * FH + ph / 2, (z0 + z1) / 2] }));
-  };
-  pp(X0, X1, zF2, f2Back);
+  /* ===== street facade + pitched roof (the real house front) ===== */
+  // Lantai 2 is a true cantilever over the carport (no columns), as built.
+  const lights = buildFacade(groups, L, FM, TEX);
 
   // centre on origin
   const { cx, cz } = L.center;
   Object.values(groups).forEach(g => { g.position.x -= cx; g.position.z -= cz; });
-  return { groups, L };
+  return { groups, L, lights };
 }

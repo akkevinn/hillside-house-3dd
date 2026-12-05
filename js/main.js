@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { buildHouse, computeLayout, DEFAULTS } from './house.js';
+import { ENV } from './facade.js';
 import * as TX from './textures.js';
 import * as F from './furniture.js';
 
@@ -18,7 +20,14 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;   // neutral fill light
+// real outdoor sky (Poly Haven CC0 HDRI) used for REFLECTIONS only — window glass mirrors a
+// real sky. Kept off the plaster on purpose: its sunset tint turned the cream walls peach.
+new RGBELoader().load('assets/hdri/venice_sunset_1k.hdr', hdr => {
+  hdr.mapping = THREE.EquirectangularReflectionMapping;
+  ENV.tex = pmrem.fromEquirectangular(hdr).texture; hdr.dispose();
+  scene.traverse(o => { const m = o.material; if (m?.userData?.reflective) { m.envMap = ENV.tex; m.needsUpdate = true; } });
+}, undefined, e => console.warn('HDRI unavailable, glass keeps the neutral environment', e));
 
 function skyTexture(top, bottom) {
   const c = document.createElement('canvas'); c.width = 4; c.height = 256;
@@ -50,7 +59,7 @@ const content = new THREE.Group(); content.scale.x = -1; scene.add(content);
 
 const hemi = new THREE.HemisphereLight(0xdcebff, 0x6b5a44, 0.35); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff1d8, 2.6);
-sun.position.set(-13, 20, -7); sun.castShadow = true;
+sun.position.set(8, 19, -15); sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096); sun.shadow.camera.near = 1; sun.shadow.camera.far = 90;
 const sc = 18; Object.assign(sun.shadow.camera, { left: -sc, right: sc, top: sc, bottom: -sc });
 sun.shadow.bias = -0.00035; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5; scene.add(sun, sun.target);
@@ -63,6 +72,15 @@ const tex = {
   cement: TX.concrete({ color: '#c4c2bb' }), pebbles: TX.pebbles(),
 };
 tex.wall.repeat.set(3, 3);
+// facade: textures are sized in metres (house.js / facade.js give walls world-scale UVs)
+const texLoader = new THREE.TextureLoader();
+const repeatTex = (url, r) => { const t = texLoader.load(url); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(r, r); t.anisotropy = 8; return t; };
+Object.assign(tex, {
+  plasterNor: repeatTex('assets/textures/plaster_nor_1k.jpg', 0.6),   // Poly Haven painted_plaster_wall (CC0)
+  speckle: TX.speckle(), roof: TX.metalRoof(), carport: TX.groovedConcrete(),
+  porchTile: TX.tile({ color: '#dcd5c7', grout: '#b9b2a4' }), plate: TX.numberPlate('27'),
+});
+tex.speckle.repeat.set(1.5, 1.5); tex.roof.repeat.set(4, 1); tex.porchTile.repeat.set(1 / 1.2, 1 / 1.2);
 
 /* ============================ model build / rebuild ============================ */
 const params = { ...DEFAULTS };
@@ -134,8 +152,9 @@ function furnish(L, floor0, floor1, labels, lights) {
   // Phase 2: the kitchen now reaches into the extension → continue the counter along the right wall
   if (version === 'phase2' || version === 'phase3') put(floor0, F.kitchenLinear(1.1), R.kitchen.x1 - 0.34, R.kitchen.z1 + 0.7, Math.PI / 2);
   // carport + greenery
-  put(floor0, F.car(0x5f6b78), L.W - 1.05, Math.min(L.zCar - 0.25, 2.3));   // parked clear of the relocated door
-  put(floor0, F.plant(1.7), 0.45, L.zCar - 0.8);
+  // car on the left, in front of the window — the right side is the raised porch
+  put(floor0, F.car(0x5f6b78), 1.25, Math.min(L.zCar - 2.35, 2.2));
+  put(floor0, F.plant(1.7), 4.5, L.zCar - 0.45, 0, 0.12);   // young tree on the porch, by the door
 
   // backyard — open lawn with a laundry/camping setup (default/Phase 1) OR the Phase 2 annex
   if (version === 'phase2' || version === 'phase3') {
@@ -293,13 +312,14 @@ function rebuild() {
     scene.remove(model.labels); disposeGroup(model.labels);
   }
   const L = computeLayout(params, version);
-  const { groups } = buildHouse(tex, L, version);
+  const { groups, lights: extLights } = buildHouse(tex, L, version);
   const house = new THREE.Group(); Object.values(groups).forEach(g => house.add(g)); content.add(house);
   const floor0 = new THREE.Group(), floor1 = new THREE.Group();
   [floor0, floor1].forEach(g => { g.position.set(-L.center.cx, 0, -L.center.cz); content.add(g); });
   const labels = new THREE.Group(); scene.add(labels);
   const lights = [];
   furnish(L, floor0, floor1, labels, lights);
+  lights.push(...extLights);   // porch downlight
 
   // tag upper-storey structural pieces for the "Upper level" toggle
   const upperStructure = []; const bb = new THREE.Box3();
@@ -413,6 +433,8 @@ $('vIso').onclick = () => flyTo([12, 9, -12], [0, 1.4, 0]);
 $('vTop').onclick = () => flyTo([0.01, 26, 0.1], [0, 0, 0]);
 $('vFront').onclick = () => flyTo([0, 4.5, -17], [0, 3, -2]);
 $('vSide').onclick = () => flyTo([18, 5, 0], [0, 3, 0]);
+// eye-level from the front-left, like standing in the street (turns the roof on)
+$('vStreet').onclick = () => { $('roof').checked = true; $('upper').checked = true; $('labels').checked = false; applyVisibility(); flyTo([1.7, 3.0, -12.4], [-0.1, 2.9, -3.6]); };
 
 /* ============================ first-person ============================ */
 const fp = new PointerLockControls(camera, canvas); fp.enabled = false;
@@ -514,4 +536,4 @@ function tick() {
 
 rebuild();
 tick();
-window.__scene = scene;
+window.__scene = scene; window.__camera = camera; window.__orbit = orbit;

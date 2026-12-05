@@ -143,6 +143,60 @@ export function fabric({ repeat = [1, 1], color = '#4a6075' } = {}) {
   return finish(c, { repeat });
 }
 
+/* ------------------------------------------------ textured stone-spray cladding (taupe panels) */
+// neutral light speckle — the material colour tints it (map × color)
+export function speckle({ repeat = [1, 1], base = '#d8d8d8' } = {}) {
+  const c = canvas(256), g = c.getContext('2d');
+  g.fillStyle = base; g.fillRect(0, 0, c.width, c.height);
+  const r = rng(53);
+  for (let i = 0; i < 9000; i++) {
+    const v = r() < 0.5 ? 70 + r() * 60 : 225 + r() * 30;
+    g.fillStyle = `rgba(${v | 0},${v | 0},${v | 0},${0.12 + r() * 0.22})`;
+    g.fillRect(r() * c.width, r() * c.height, 1 + r() * 1.4, 1 + r() * 1.4);
+  }
+  noise(g, c.width, c.height, 16, 59);
+  return finish(c, { repeat });
+}
+
+/* ------------------------------------------------ ribbed metal roof sheet (ribs run down the slope) */
+export function metalRoof({ repeat = [1, 1] } = {}) {
+  const c = canvas(64), g = c.getContext('2d');
+  const grd = g.createLinearGradient(0, 0, c.width, 0);
+  grd.addColorStop(0.00, '#5a5d61'); grd.addColorStop(0.10, '#8a8e93');   // rib crest catches light
+  grd.addColorStop(0.18, '#3c3f43'); grd.addColorStop(0.30, '#4a4d51');
+  grd.addColorStop(1.00, '#4c4f53');
+  g.fillStyle = grd; g.fillRect(0, 0, c.width, c.height);
+  noise(g, c.width, c.height, 6, 61);
+  return finish(c, { repeat });
+}
+
+/* ------------------------------------------------ carport concrete with saw-cut grooves (1 tile = 1 m) */
+export function groovedConcrete({ repeat = [1, 1] } = {}) {
+  const c = canvas(512), g = c.getContext('2d');
+  g.fillStyle = '#c3c0b8'; g.fillRect(0, 0, c.width, c.height);
+  const r = rng(67);
+  for (let i = 0; i < 2500; i++) {                       // aggregate + trowel blotches
+    const v = 150 + r() * 70;
+    g.fillStyle = `rgba(${v | 0},${(v - 4) | 0},${(v - 10) | 0},0.06)`;
+    g.beginPath(); g.arc(r() * c.width, r() * c.height, 1 + r() * 10, 0, 7); g.fill();
+  }
+  noise(g, c.width, c.height, 12, 71);
+  g.fillStyle = 'rgba(70,68,64,0.75)'; g.fillRect(0, 0, c.width, 5);          // groove
+  g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(0, 5, c.width, 2);       // lit lip
+  return finish(c, { repeat });
+}
+
+/* ------------------------------------------------ house-number plate (white digits on charcoal) */
+export function numberPlate(text = '27') {
+  const c = document.createElement('canvas'); c.width = 160; c.height = 208;
+  const g = c.getContext('2d');
+  g.fillStyle = '#3a3c3f'; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = '#f4f2ee'; g.font = '300 118px "Helvetica Neue", Helvetica, Arial, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, c.width / 2, c.height / 2 + 6);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+
 function shadeHex(hex, f) {
   const n = parseInt(hex.slice(1), 16);
   const r = Math.min(255, ((n >> 16) & 255) * f) | 0;

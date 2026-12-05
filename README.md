@@ -73,3 +73,13 @@ house3d/
 ```
 
 All geometry is metric — 1 unit = 1 metre — and the footprint is centred on the origin.
+
+## Street facade (from the photo of the real house)
+
+`js/facade.js` builds the front as built: cream plaster + taupe stone-spray panels, charcoal
+reveals, floor-to-ceiling Lantai 2 window, entrance canopy over a raised tiled porch, breeze-block
+fence, cantilevered Lantai 2 (no carport columns) and a pitched ribbed-metal roof. The **Street**
+view button frames it at eye level (turns the roof on).
+
+Assets in `assets/` are Poly Haven CC0: `venice_sunset_1k.hdr` (used for glass reflections only)
+and the painted_plaster_wall / concrete_floor_02 normal maps.
