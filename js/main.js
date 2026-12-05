@@ -80,6 +80,8 @@ Object.assign(tex, {
   speckle: TX.speckle(), roof: TX.metalRoof(), carport: TX.groovedConcrete(),
   porchTile: TX.tile({ color: '#dcd5c7', grout: '#b9b2a4' }), plate: TX.numberPlate('27'),
 });
+// backyard as built: dark-grey 60 cm matte floor tiles (photo)
+tex.yardTile = TX.tile({ color: '#5c5d5f', grout: '#47484a' }); tex.yardTile.repeat.set(1 / 1.2, 1 / 1.2);
 tex.speckle.repeat.set(1.5, 1.5); tex.roof.repeat.set(4, 1); tex.porchTile.repeat.set(1 / 1.2, 1 / 1.2);
 
 /* ============================ model build / rebuild ============================ */

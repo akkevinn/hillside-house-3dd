@@ -176,6 +176,16 @@ export function buildHouse(textures = {}, L, version = 'default') {
     finishFloor(groups.grounds, bedR, X1, wetB, wetB + 1.0, 0.0, TEX.paving);  // garden patio behind laundry
     finishFloor(groups.grounds, bedR, X1, wetB + 1.0, zBR, 0.0, TEX.grass);    // garden lawn to the back
     finishFloor(groups.grounds, bedR, 3.8, zBR, zBL, 0.0, TEX.grass);          // garden, deeper-left
+  } else if (yardRoof) {
+    // as built (photo): dark-grey 60 cm matte floor tiles over the whole yard, cut to the
+    // slanted back wall, with a stainless floor drain in the back-right corner
+    const sh = new THREE.Shape();
+    sh.moveTo(X0, -zEnc); sh.lineTo(X1, -zEnc); sh.lineTo(X1, -zBR); sh.lineTo(X0, -zBL); sh.closePath();
+    const map = TEX.yardTile || null;
+    const fl = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshStandardMaterial({ map, color: 0xffffff, roughness: 0.75 }));
+    fl.rotation.x = -Math.PI / 2; fl.position.y = 0.01; fl.receiveShadow = true;
+    groups.grounds.add(fl);
+    groups.grounds.add(box(0.12, 0.006, 0.12, mat(0xb8bdc2, { metal: 0.8, rough: 0.3 }), { pos: [X1 - 0.35, 0.013, zBR - 0.35], cast: false }));
   } else {
     // dry tropical garden: cemented yard with pebble planting beds along the two side walls
     finishFloor(groups.grounds, X0, X1, zEnc, zBL, 0.0, TEX.cement);              // cement base
@@ -322,16 +332,17 @@ export function buildHouse(textures = {}, L, version = 'default') {
   groups.structure.add(box(SV.x1 - SV.x0, 1.0, T, mat(PAL.wallWhite), { pos: [(SV.x0 + SV.x1) / 2, FH + 0.5, SV.z1] }));
 
   /* ===== boundary / garden walls ===== */
-  const gmat = mat(PAL.wallWarm, { rough: 0.95 }); if (TEX.wall) gmat.map = TEX.wall;
+  // backyard walls: plain white paint, as built (photo); warm plaster in the older versions
+  const gmat = mat(yardRoof ? 0xf3f3f0 : PAL.wallWarm, { rough: 0.95 }); if (TEX.wall) gmat.map = TEX.wall;
   // (front-yard boundary — low wall + breeze-block panel — is built by facade.js)
   // Phase 3 backyard is two-storey, so its side + rear walls run full height to carry the L2
   // (raised to full storey height when the backyard is roofed, so the walls carry the roof)
   const ybh = (ph3 || yardRoof) ? FH : YARD_H, bwmat = ph3 ? extMat : gmat;
   wall(groups.wallsExt, 'z', X0, gfBack, zBL, 0, ybh, [], bwmat);
   wall(groups.wallsExt, 'z', X1, gfBack, zBR, 0, ybh, [], bwmat);
-  const dx = W, dz = zBR - zBL;
-  const back = box(Math.hypot(dx, dz), ybh, T, bwmat, { pos: [W / 2, ybh / 2, (zBL + zBR) / 2] });
-  back.rotation.y = -Math.atan2(dz, dx); groups.wallsExt.add(back);
+  const dx = W, dz = zBR - zBL, backLen = Math.hypot(dx, dz), backRot = -Math.atan2(dz, dx);
+  const back = box(backLen, ybh, T, bwmat, { pos: [W / 2, ybh / 2, (zBL + zBR) / 2] });
+  back.rotation.y = backRot; groups.wallsExt.add(back);
 
   /* ===== Default / Phase 1: roofed backyard ===== */
   if (yardRoof) {
