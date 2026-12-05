@@ -155,9 +155,11 @@ export function buildFacade(groups, L, M, TEX = {}) {
   windowSet(E, M, 2.84, 3.9, FH + 0.08, FH + 2.15, zo2, { mullions: [3.26], transoms: [{ y: FH + 0.95, x0: 2.84, x1: 3.26 }] });
   // narrow bathroom window (KM/WC 1, frosted)
   windowSet(E, M, 4.25, 4.7, FH + 0.75, FH + 1.55, zo2, { glass: M.frosted });
-  // projecting taupe box (planter ledge) under the bathroom window, two panels
-  bx(E, 3.95, W, FH - 0.75, FH + 0.6, zo2 - 0.45, zo2, M.taupe);
-  bx(E, 4.47, 4.485, FH - 0.75, FH + 0.6, zo2 - 0.452, zo2 - 0.45, M.charcoal, { cast: false });
+  // taupe cladding under the bathroom window: a slim panel (7 cm proud) from the slab edge up
+  // to just below the sill, split by a reveal. (Was a 45 cm deep box hanging below the slab,
+  // which read as a storage cabinet.)
+  bx(E, 3.95, W, FH - SLAB - 0.03, FH + 0.6, zo2 - 0.07, zo2, M.taupe);
+  bx(E, 4.47, 4.485, FH - SLAB - 0.03, FH + 0.6, zo2 - 0.072, zo2 - 0.07, M.charcoal, { cast: false });
 
   /* ================= ROOF: pitched ribbed metal, ridge parallel to the street ================= */
   const pitch = THREE.MathUtils.degToRad(18), tanP = Math.tan(pitch);

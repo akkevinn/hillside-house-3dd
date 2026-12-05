@@ -144,6 +144,8 @@ export function buildHouse(textures = {}, L, version = 'default') {
   const ph3 = version === 'phase3';
   const ph2 = version === 'phase2' || ph3;   // Phase 3 reuses the Phase 2 ground floor (annex)
   const gfBack = ph2 ? zEnc + 1.5 : zEnc;
+  // Default + Phase 1: the backyard gets a roof (flush with the Lantai 2 floor); Lantai 2 unchanged
+  const yardRoof = version === 'default' || version === 'gym';
   const groups = { structure: new THREE.Group(), wallsExt: new THREE.Group(), roof: new THREE.Group(), grounds: new THREE.Group() };
 
   const extMat = mat(PAL.wallWhite, { rough: 0.95 }); if (TEX.wall) extMat.map = TEX.wall;
@@ -323,12 +325,26 @@ export function buildHouse(textures = {}, L, version = 'default') {
   const gmat = mat(PAL.wallWarm, { rough: 0.95 }); if (TEX.wall) gmat.map = TEX.wall;
   // (front-yard boundary — low wall + breeze-block panel — is built by facade.js)
   // Phase 3 backyard is two-storey, so its side + rear walls run full height to carry the L2
-  const ybh = ph3 ? FH : YARD_H, bwmat = ph3 ? extMat : gmat;
+  // (raised to full storey height when the backyard is roofed, so the walls carry the roof)
+  const ybh = (ph3 || yardRoof) ? FH : YARD_H, bwmat = ph3 ? extMat : gmat;
   wall(groups.wallsExt, 'z', X0, gfBack, zBL, 0, ybh, [], bwmat);
   wall(groups.wallsExt, 'z', X1, gfBack, zBR, 0, ybh, [], bwmat);
   const dx = W, dz = zBR - zBL;
   const back = box(Math.hypot(dx, dz), ybh, T, bwmat, { pos: [W / 2, ybh / 2, (zBL + zBR) / 2] });
   back.rotation.y = -Math.atan2(dz, dx); groups.wallsExt.add(back);
+
+  /* ===== Default / Phase 1: roofed backyard ===== */
+  if (yardRoof) {
+    // concrete roof over the whole yard, from the rear of Lantai 2 to the slanted back wall,
+    // top flush with the Lantai 2 floor. Lives in `structure` (not `roof`) so it shows in the
+    // default dollhouse view, like the Lantai 2 floor does.
+    const sh = new THREE.Shape();
+    sh.moveTo(X0, -f2Back); sh.lineTo(X1, -f2Back); sh.lineTo(X1, -zBR); sh.lineTo(X0, -zBL); sh.closePath();
+    const rs = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: SLAB, bevelEnabled: false }), mat(0xd6d2c8, { rough: 0.9 }));
+    rs.rotation.x = -Math.PI / 2;          // shape (x, -z) → floor plan; extrude → up
+    rs.position.y = FH - SLAB; rs.castShadow = rs.receiveShadow = true;
+    groups.structure.add(rs);
+  }
 
   /* ===== Phase 2 backyard: left column (kamar/shower/gudang) + laundry + open Taman ===== */
   if (ph2) {
