@@ -346,13 +346,16 @@ export function buildHouse(textures = {}, L, version = 'default') {
 
   /* ===== Default / Phase 1: roofed backyard ===== */
   if (yardRoof) {
-    // concrete roof from the rear of Lantai 2, top flush with the Lantai 2 floor, stopping
-    // 1.5 m short of the back wall: that open strip (full width, open to the sky) brings in
-    // sun + air for the jemuran. Lives in `structure` (not `roof`) so it shows in the default
-    // dollhouse view, like the Lantai 2 floor does.
-    const zOpen = Math.max(f2Back + 1, Math.min(zBL, zBR) - 1.5);
+    // concrete roof from the rear of Lantai 2 to the slanted back wall, top flush with the
+    // Lantai 2 floor, with ONE open corner at the back-right (over the floor drain, so rain
+    // drains away): ~2.2 m wide x 2.0 m deep, open to the sky so the jemuran gets sun + air.
+    // Lives in `structure` (not `roof`) so it shows in the default dollhouse view.
+    const ow = Math.min(2.2, W * 0.45), od = 2.0;
+    const zc = Math.max(f2Back + 1, zBR - od), xo = X1 - ow;
+    const zBackAt = x => zBL + (zBR - zBL) * (x - X0) / (X1 - X0);   // slanted back wall line
     const sh = new THREE.Shape();
-    sh.moveTo(X0, -f2Back); sh.lineTo(X1, -f2Back); sh.lineTo(X1, -zOpen); sh.lineTo(X0, -zOpen); sh.closePath();
+    sh.moveTo(X0, -f2Back); sh.lineTo(X1, -f2Back); sh.lineTo(X1, -zc); sh.lineTo(xo, -zc);
+    sh.lineTo(xo, -zBackAt(xo)); sh.lineTo(X0, -zBL); sh.closePath();
     const rs = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: SLAB, bevelEnabled: false }), mat(0xd6d2c8, { rough: 0.9 }));
     rs.rotation.x = -Math.PI / 2;          // shape (x, -z) → floor plan; extrude → up
     rs.position.y = FH - SLAB; rs.castShadow = rs.receiveShadow = true;
