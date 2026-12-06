@@ -156,7 +156,6 @@ function furnish(L, floor0, floor1, labels, lights) {
   // carport + greenery
   // car on the left, in front of the window — the right side is the raised porch
   put(floor0, F.car(0x5f6b78), 1.25, Math.min(L.zCar - 2.35, 2.2));
-  put(floor0, F.plant(1.7), 4.5, L.zCar - 0.45, 0, 0.12);   // young tree on the porch, by the door
 
   // backyard — open lawn with a laundry/camping setup (default/Phase 1) OR the Phase 2 annex
   if (version === 'phase2' || version === 'phase3') {
