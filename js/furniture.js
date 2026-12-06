@@ -1220,3 +1220,49 @@ export function canvasArt(w = 1.0, h = 0.8, y = 1.6) {
     .forEach(([x, yy, ww, hh, c]) => g.add(box(ww * w, hh * h / 0.8, 0.005, c, { pos: [x * w, y + yy * h / 0.8, cz + 0.03] })));
   return g;
 }
+
+// Small backyard GUDANG (storage room), w x d inside (default 1.5 x 1.5 m), built into a
+// corner: it uses the existing boundary wall on its LEFT (-x) and adds three light walls
+// (8 cm light-steel + calcium-silicate board, painted white): FRONT (-z) with a 70 cm aluminium
+// door, RIGHT (+x) with a louvre vent, BACK (+z). It stands on a 10 cm concrete plinth (the yard
+// gets rain through the void) and reaches the yard roof (`h`). Inside: steel shelving on the
+// left and back walls with boxes, a step ladder and a few tools.
+// Origin = inner front-left corner on the floor; the room spans x 0..w, z 0..d.
+export function gudang(w = 1.5, d = 1.5, h = 2.78) {
+  const g = G(), t = 0.08, wm = mat(0xf3f3f0, { rough: 0.95 }), alu = mat(0x5f6366, { metal: 0.6, rough: 0.4 });
+  const blk = mat(BLACK, { metal: 0.5, rough: 0.45 }), steel = mat(0x9aa0a6, { metal: 0.6, rough: 0.45 });
+  const wall = (W, D, x, z) => { const m = box(W, h, D, wm, { pos: [x, h / 2, z] }); m.userData.collide = true; g.add(m); };
+  g.add(box(w + t, 0.1, d + 2 * t, mat(0xb9b6ae, { rough: 0.9 }), { pos: [(w + t) / 2, 0.05, d / 2] }));   // plinth
+  // front wall with a 70 cm door opening near the right end
+  const dw = 0.7, dx0 = w - 0.1 - dw, dh = 2.05;
+  wall(dx0, t, dx0 / 2, -t / 2);
+  wall(w + t - (dx0 + dw), t, (dx0 + dw + w + t) / 2, -t / 2);
+  g.add(box(dw, h - dh, t, wm, { pos: [dx0 + dw / 2, dh + (h - dh) / 2, -t / 2] }));           // lintel
+  // aluminium door (closed), frame, handle
+  g.add(box(dw - 0.02, dh - 0.12, 0.04, alu, { pos: [dx0 + dw / 2, 0.1 + (dh - 0.12) / 2, -t / 2] }));
+  [0.6, 1.2, 1.7].forEach(y => g.add(box(dw - 0.1, 0.01, 0.005, mat(0x4a4e52), { pos: [dx0 + dw / 2, y, -t / 2 - 0.022] })));
+  g.add(box(0.12, 0.025, 0.04, blk, { pos: [dx0 + dw - 0.12, 1.0, -t / 2 - 0.04] }));
+  // right + back walls
+  wall(t, d + 2 * t, w + t / 2, d / 2);
+  wall(w + t, t, (w + t) / 2, d + t / 2);
+  // louvre vent high on the right wall (outside face)
+  for (let i = 0; i < 4; i++) g.add(box(0.012, 0.03, 0.3, alu, { pos: [w + t + 0.008, 2.25 + i * 0.05, d / 2] }));
+  // inside: steel shelving along the left wall and the back wall
+  const shelf = (len, alongX, x0, z0) => {
+    const dep = 0.4, sh = G();
+    [0.35, 0.8, 1.25, 1.7].forEach(y => sh.add(box(alongX ? len : dep, 0.02, alongX ? dep : len, steel, { pos: [alongX ? len / 2 : dep / 2, 0.1 + y, alongX ? dep / 2 : len / 2] })));
+    [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([a, b]) => sh.add(box(0.03, 1.85, 0.03, steel, { pos: [(alongX ? a * len : a * dep), 0.1 + 0.925, (alongX ? b * dep : b * len)] })));
+    sh.position.set(x0, 0, z0); g.add(sh); return sh;
+  };
+  shelf(d - 0.45, false, 0.02, 0.02);                     // left wall, front part
+  shelf(w - 0.04, true, 0.02, d - 0.42);                  // back wall
+  // boxes + bins on the shelves
+  [[0.2, 0.55, 0.3, 0xc9a06a], [0.2, 0.55, 0.75, 0xe9e2d4], [0.2, 1.0, 0.4, 0x3b3c3e], [0.2, 1.45, 0.6, 0xc9a06a],
+   [0.4, 0.55, d - 0.22, 0x7c8a6a], [0.85, 0.55, d - 0.22, 0xc9a06a], [1.2, 1.0, d - 0.22, 0xe9e2d4], [0.6, 1.45, d - 0.22, 0x3b3c3e], [1.1, 1.9, d - 0.22, 0xc9a06a]]
+    .forEach(([x, y, z, c]) => g.add(box(0.32, 0.26, 0.3, c, { pos: [x, y + 0.13, z] })));
+  // folding step ladder leaning by the door, a broom and a bucket
+  const lad = G(box(0.42, 1.5, 0.03, mat(0xb8bdc2, { metal: 0.6, rough: 0.4 }), { pos: [0, 0.75, 0] })); lad.position.set(w - 0.3, 0.1, 0.7); lad.rotation.set(0.12, Math.PI / 2, 0); g.add(lad);
+  g.add(cyl(0.012, 0.012, 1.3, 0x8a5a36, { pos: [0.75, 0.75, 0.55], seg: 6 }));
+  g.add(cyl(0.14, 0.12, 0.28, 0x4a6075, { pos: [0.9, 0.24, 0.85], seg: 16 }));
+  return g;
+}

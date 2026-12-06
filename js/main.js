@@ -261,6 +261,11 @@ function furnish(L, floor0, floor1, labels, lights) {
     // the two snake plants stand in the same void (sun + rain), beside the jemuran's left end
     // (the right end keeps the floor drain clear)
     const stripZ = x => L.zBL + (L.zBR - L.zBL) * x / W_ - 0.065 - 0.3;
+    // GUDANG (storage room), 1.5 x 1.5 m inside, in the back corner on the steel-rack side,
+    // fully under the SOLID roof (its back wall stops just before the skylight band, so the
+    // jemuran strip behind it stays open). Door faces the house.
+    const gBack = L.zBL + (L.zBR - L.zBL) * 1.6 / W_ - 1.2 - 0.03;   // roof-band edge at x≈1.6
+    put(floor0, F.gudang(1.5, 1.5, FH - 0.22), 0.065, gBack - 0.08 - 1.5);
     put(floor0, F.snakePlant(0.85), 0.3, stripZ(0.3));
     put(floor0, F.snakePlant(0.7), 0.62, stripZ(0.62));
     // two round LED ceiling lights under the yard roof
@@ -452,7 +457,7 @@ function rebuild() {
   groups.structure.children.concat(groups.wallsExt.children, groups.roof.children).forEach(o => { bb.setFromObject(o); if ((bb.min.y + bb.max.y) / 2 > 2.6) upperStructure.push(o); });
 
   // collect solid wall segments for walk-mode collision (tagged in house.js `place()`)
-  const colliders = []; house.traverse(o => { if (o.isMesh && o.userData.collide) colliders.push(o); });
+  const colliders = []; [house, floor0].forEach(r => r.traverse(o => { if (o.isMesh && o.userData.collide) colliders.push(o); }));   // + built-ins like the backyard gudang
   content.updateMatrixWorld(true);   // so collider world matrices are current for the first raycast
 
   model = { house, groups, floor0, floor1, labels, lights, upperStructure, colliders, L };
