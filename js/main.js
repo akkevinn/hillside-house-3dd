@@ -202,13 +202,16 @@ function furnish(L, floor0, floor1, labels, lights) {
     put(floor0, F.laundryBasket(0xc29a6a), yi - 0.24, zW + 1.45, 0.4);
     // dining, as in the render: table end against the wall under the window, two chairs per side
     put(floor0, F.sideDiningSet(1.1, 0.8), 2.6, zW + 0.05 + 0.55, 0);
-    // slim steel storage rack + two snake plants on the other side wall, past the door swing
+    // slim steel storage rack on the other side wall, past the door swing
     put(floor0, F.steelRack(0.9, 1.8, 0.4), 0.065 + 0.21, zW + 1.6, Math.PI / 2);
-    put(floor0, F.snakePlant(0.85), 0.3, zW + 2.35);
-    put(floor0, F.snakePlant(0.7), 0.3, zW + 2.75);
     // jemuran: long stainless drying rack in the open strip, parallel to the slanted back wall
     const bRot = Math.atan2(L.zBL - L.zBR, L.W);
     put(floor0, F.jemuran(3.4, 1.6), W_ / 2, (L.zBL + L.zBR) / 2 - 0.065 - 0.3, bRot);
+    // the two snake plants stand in the same sunny strip, beside the jemuran's left end
+    // (the right end keeps the floor drain clear)
+    const stripZ = x => L.zBL + (L.zBR - L.zBL) * x / W_ - 0.065 - 0.3;
+    put(floor0, F.snakePlant(0.85), 0.3, stripZ(0.3));
+    put(floor0, F.snakePlant(0.7), 0.62, stripZ(0.62));
     // two round LED ceiling lights under the yard roof
     [[1.6, zW + 2.2], [3.4, zW + 3.6]].forEach(([x, z]) => { put(floor0, F.ceilingLight(FH - 0.22), x, z); lampAt(floor0, x, FH - 0.4, z, 0xfff1dc, 6); });
   }
