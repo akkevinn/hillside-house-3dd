@@ -107,9 +107,7 @@ export function buildFacade(groups, L, M, TEX = {}) {
   if (plate) plate.geometry = new THREE.BoxGeometry(0.17, 0.22, 0.015);   // default UVs → digits fill the face
   // taupe cladding panel right of the door (upper part), cream below
   bx(E, 3.2, 4.3, 1.15, 2.46, zo1 - 0.035, zo1, M.taupe);
-  // electricity meter box
-  bx(E, 4.42, 4.62, 1.72, 2.06, zo1 - 0.1, zo1, M.meter);
-  bx(E, 4.46, 4.58, 1.86, 2.0, zo1 - 0.102, zo1 - 0.1, M.glass, { cast: false });
+  // (electricity token meter lives on the porch side wall, below)
 
   // window: big fixed pane + narrow casement on the right, transom across the top
   windowSet(E, M, 0.85, 2.3, 0.95, 2.45, zo1, { mullions: [1.88], transoms: [{ y: 2.2 }] });
@@ -135,11 +133,17 @@ export function buildFacade(groups, L, M, TEX = {}) {
 
   // right-hand porch wall (shared with the neighbour's porch): low cream wall with a
   // charcoal coping + end cap, and a slim charcoal post up to the canopy
-  const pz0 = zCar - 1.62;
-  bx(E, 4.86, W, 0, 1.15, pz0, zo1, M.cream);
-  bx(E, 4.84, W, 1.15, 1.19, pz0 - 0.02, zo1, M.charcoal);
-  bx(E, 4.84, W, 0, 1.19, pz0 - 0.04, pz0, M.charcoal);
-  bx(E, 4.82, W, 1.19, 2.46, zCar - 1.3, zCar - 1.12, M.charcoal);
+  // Under the canopy that side is a FULL-HEIGHT wall (it carries the electricity token
+  // meter, facing the door); forward of the canopy it drops to the low wall with a coping.
+  const pz0 = zCar - 1.62, pz1 = zCar - 1.3;
+  bx(E, 4.86, W, 0, 1.15, pz0, pz1, M.cream);                       // low wall, forward part
+  bx(E, 4.84, W, 1.15, 1.19, pz0 - 0.02, pz1, M.charcoal);          // its coping
+  bx(E, 4.84, W, 0, 1.19, pz0 - 0.04, pz0, M.charcoal);             // end cap
+  bx(E, 4.86, W, 0, 2.46, pz1, zo1, M.cream);                       // full-height side wall under the canopy
+  bx(E, 4.82, W, 1.15, 2.46, pz1 - 0.02, pz1 + 0.16, M.charcoal);   // charcoal edge where it steps down
+  // electricity token meter on the inner face of that wall, facing the door
+  bx(E, 4.76, 4.86, 1.62, 1.98, zCar - 0.78, zCar - 0.54, M.meter);
+  bx(E, 4.758, 4.76, 1.76, 1.92, zCar - 0.74, zCar - 0.58, M.glass, { cast: false });
 
   /* ================= LANTAI 2 (cantilevered over the carport) ================= */
   // slab edge fascia (cream band) + cream soffit under the cantilever
