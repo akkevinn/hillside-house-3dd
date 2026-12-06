@@ -122,12 +122,21 @@ function furnish(L, floor0, floor1, labels, lights) {
   // now. An L-sofa with a rug + coffee table sits in the CENTRE of the open living/dining
   // space, away from the entry door and the powder-room door; the strip along the right
   // (entry -> stair foot) and the way to the backyard door stay clear.
+  // (Phase 3 is left exactly as it was — the user asked not to change it for now.)
   let [lx, lz] = C(R.living);
-  const sz = R.living.z1 + 0.65;                                                          // main sofa line, mid-room
-  put(floor0, F.rug(2.4, 2.0, PAL.fabricSand), 1.65, sz - 1.05);
-  put(floor0, F.sofa(1.8, PAL.fabricBlue), 1.7, sz, Math.PI);                             // main sofa, faces the front
-  put(floor0, F.sofa(1.15, PAL.fabricBlue), 0.55, sz - 0.5 - 0.6, Math.PI / 2);           // return arm on the left, faces in
-  put(floor0, F.coffeeTable(), 1.75, sz - 1.1, 0);
+  if (version === 'phase3') {
+    put(floor0, F.rug(2.2, 1.8, PAL.fabricSand), 1.55, lz + 0.2);
+    put(floor0, F.tvWall(1.4), R.living.x0 + 0.16, lz + 0.1, Math.PI / 2);
+    put(floor0, F.sofa(1.4, PAL.fabricBlue), R.living.x1 - 0.95, lz - 0.05, -Math.PI / 2);
+    put(floor0, F.sofa(1.15, PAL.fabricBlue), 1.38, R.living.z1 - 0.4, Math.PI);
+    put(floor0, F.plant(1.5), R.living.x0 + 0.35, R.living.z0 + 0.35);
+  } else {
+    const sz = R.living.z1 + 0.65;                                                        // main sofa line, mid-room
+    put(floor0, F.rug(2.4, 2.0, PAL.fabricSand), 1.65, sz - 1.05);
+    put(floor0, F.sofa(1.8, PAL.fabricBlue), 1.7, sz, Math.PI);                           // main sofa, faces the front
+    put(floor0, F.sofa(1.15, PAL.fabricBlue), 0.55, sz - 0.5 - 0.6, Math.PI / 2);         // return arm on the left, faces in
+    put(floor0, F.coffeeTable(), 1.75, sz - 1.1, 0);
+  }
   // dining — round table (default); in "New Born Baby" the table is removed and the space
   // becomes a temporary sleeping area for mother + baby (husband uses the sofa as a sofa bed)
   let [dx, dz] = C(R.dining);
@@ -253,9 +262,12 @@ function furnish(L, floor0, floor1, labels, lights) {
     put(floor1, F.rug(2.2, 2.0, PAL.fabricSage), px, R.play.z0 + 3.5, 0, FH);
     put(floor1, F.pcTower(), R.play.x1 - 0.5, R.play.z0 + 2.3, 0, FH);                           // game station
     put(floor1, F.wardrobe(1.5, 2.0), R.play.x1 - 0.3, R.play.z0 + 0.95, -Math.PI / 2, FH);       // wardrobe in the sharing area (front corner)
+    put(floor1, F.plant(1.4), R.play.x0 + 0.5, R.play.z0 + 0.8, 0, FH);
     // glass-floor lounge over the Taman (rear of the open play) — light armchairs so the floor reads
     put(floor1, F.armchair(PAL.fabricSand), R.glass.x0 + 0.85, R.glass.z0 + 0.95, Math.PI / 4, FH);
     put(floor1, F.armchair(PAL.fabricBlue), R.glass.x1 - 0.85, R.glass.z1 - 0.95, -Math.PI * 0.75, FH);
+    put(floor1, F.plant(1.3), R.glass.x1 - 0.42, R.glass.z0 + 0.55, 0, FH);
+    put(floor1, F.plant(1.3), R.hall.x0 + 0.45, R.hall.z0 + 0.5, 0, FH);                          // landing greenery
   } else if (gymLike(version)) {
     // KAMAR TIDUR 2 → home gym + work corner
     put(floor1, F.desk(), R.bed2.x0 + 0.4, R.bed2.z1 - 0.7, Math.PI / 2, FH);          // work corner (back-left)
