@@ -102,8 +102,11 @@ function wall(group, axis, fixed, a, b, y0, height, openings = [], material) {
       group.add(axis === 'x' ? box(len - 0.07, h - 0.07, 0.025, glassMat(), { pos: [mid, ym, fixed], cast: false })
                              : box(0.025, h - 0.07, len - 0.07, glassMat(), { pos: [fixed, ym, mid], cast: false }));
       const bw = 0.05, f = (w_, h_, d_, x_, y_, z_) => group.add(box(w_, h_, d_, frameMat, { pos: [x_, y_, z_], cast: false }));
-      if (axis === 'x') { f(len, bw, 0.07, mid, y0 + op.sill + bw / 2, fixed); f(len, bw, 0.07, mid, y0 + op.head - bw / 2, fixed); f(bw, h, 0.07, op.from + bw / 2, ym, fixed); f(bw, h, 0.07, op.to - bw / 2, ym, fixed); f(bw * 0.6, h, 0.07, mid, ym, fixed); }
-      else { f(0.07, bw, len, fixed, y0 + op.sill + bw / 2, mid); f(0.07, bw, len, fixed, y0 + op.head - bw / 2, mid); f(0.07, h, bw, fixed, ym, op.from + bw / 2); f(0.07, h, bw, fixed, ym, op.to - bw / 2); f(0.07, h, bw * 0.6, fixed, ym, mid); }
+      // `panes` (default 2) splits the window into equal panes with vertical mullions
+      const panes = Math.max(1, op.panes || 2), mw = panes > 2 ? bw * 0.9 : bw * 0.6;
+      const mulls = Array.from({ length: panes - 1 }, (_, i) => op.from + len * (i + 1) / panes);
+      if (axis === 'x') { f(len, bw, 0.07, mid, y0 + op.sill + bw / 2, fixed); f(len, bw, 0.07, mid, y0 + op.head - bw / 2, fixed); f(bw, h, 0.07, op.from + bw / 2, ym, fixed); f(bw, h, 0.07, op.to - bw / 2, ym, fixed); mulls.forEach(m => f(mw, h, 0.07, m, ym, fixed)); }
+      else { f(0.07, bw, len, fixed, y0 + op.sill + bw / 2, mid); f(0.07, bw, len, fixed, y0 + op.head - bw / 2, mid); f(0.07, h, bw, fixed, ym, op.from + bw / 2); f(0.07, h, bw, fixed, ym, op.to - bw / 2); mulls.forEach(m => f(0.07, h, mw, fixed, ym, m)); }
     } else if (op.kind === 'door') {
       const len = op.to - op.from, mid = (op.from + op.to) / 2, dh = op.head, leaf = mat(PAL.woodMid, { rough: 0.6 });
       group.add(axis === 'x' ? box(len - 0.06, dh - 0.04, 0.04, leaf, { pos: [mid, y0 + dh / 2, fixed] })
@@ -250,7 +253,9 @@ export function buildHouse(textures = {}, L, version = 'default') {
   } else {
     wall(groups.wallsExt, 'x', zEnc, X0, X1, 0, FH, [
       { from: 0.7, to: 1.6, sill: 0, head: 2.2, kind: 'door' },       // backyard door on the left (swapped)
-      { from: 2.0, to: 3.3, sill: 0.2, head: 2.3, kind: 'window' },   // window to its right, clear of kitchen
+      // as built (photo): one long black-framed ribbon window of 4 equal panes, sill ~1.1 m,
+      // head just under the ceiling, running from right of the door across the dining + kitchen
+      { from: 2.0, to: 4.75, sill: 1.1, head: 2.75, kind: 'window', panes: 4 },
     ], extMat);
   }
   // side walls are solid — windows only on front & back faces (extended to gfBack in Phase 2)
