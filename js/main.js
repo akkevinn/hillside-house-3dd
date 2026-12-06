@@ -207,6 +207,14 @@ function furnish(L, floor0, floor1, labels, lights) {
     put(floor0, F.washer(), W_ - 0.4, zW + 0.32, 0);
     put(floor0, F.wallShelf(0.85, 1.5), W_ - 0.45, zW + 0.13, 0);
     put(floor0, F.utilitySink(), 3.75, zW + 0.22, 0);
+    // electrics for a wet corner: a waterproof (IP44, flip-cover) socket for the washer and an
+    // earth-leakage safety switch (ELCB/RCBO) box on that circuit, both on the side wall
+    const wf = yi - 0.025;
+    put(floor0, F.box(0.05, 0.13, 0.1, 0x8d9297), wf, zW + 0.55, 0, 1.05);                 // socket body
+    put(floor0, F.box(0.012, 0.11, 0.085, 0xdfe6ea), wf - 0.03, zW + 0.55, 0, 1.06);       // clear flip cover
+    put(floor0, F.box(0.06, 0.22, 0.14, 0xf2f2f0), wf, zW + 0.9, 0, 1.5);                  // ELCB box
+    put(floor0, F.box(0.012, 0.04, 0.03, 0x1d1f22), wf - 0.035, zW + 0.87, 0, 1.6);        // breaker toggle
+    put(floor0, F.box(0.012, 0.025, 0.025, 0x2f9e5a), wf - 0.035, zW + 0.94, 0, 1.6);      // test button
     // baskets along the side wall, clear of the washer's door swing
     put(floor0, F.laundryBasket(), yi - 0.24, zW + 1.4, 0);
     put(floor0, F.laundryBasket(0xc29a6a), yi - 0.24, zW + 1.85, 0.4);
@@ -216,7 +224,7 @@ function furnish(L, floor0, floor1, labels, lights) {
     put(floor0, F.steelRack(0.9, 1.8, 0.4), 0.065 + 0.21, zW + 1.6, Math.PI / 2);
     // jemuran: long stainless drying rack in the open strip, parallel to the slanted back wall
     const bRot = Math.atan2(L.zBL - L.zBR, L.W);
-    put(floor0, F.jemuran(3.4, 1.6), W_ / 2, (L.zBL + L.zBR) / 2 - 0.065 - 0.3, bRot);
+    put(floor0, F.jemuran(3.4, 1.6, { wheels: true }), W_ / 2, (L.zBL + L.zBR) / 2 - 0.065 - 0.3, bRot);   // rolls under the roof when it rains
     // the two snake plants stand in the same sunny strip, beside the jemuran's left end
     // (the right end keeps the floor drain clear)
     const stripZ = x => L.zBL + (L.zBR - L.zBL) * x / W_ - 0.065 - 0.3;

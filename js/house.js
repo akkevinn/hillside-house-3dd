@@ -296,7 +296,9 @@ export function buildHouse(textures = {}, L, version = 'default') {
     const fl = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshStandardMaterial({ map, color: 0xffffff, roughness: 0.75 }));
     fl.rotation.x = -Math.PI / 2; fl.position.y = 0.01; fl.receiveShadow = true;
     groups.grounds.add(fl);
-    groups.grounds.add(box(0.12, 0.006, 0.12, mat(0xb8bdc2, { metal: 0.8, rough: 0.3 }), { pos: [X1 - 0.35, 0.013, zBR - 0.35], cast: false }));
+    // drainage: a stainless floor drain between the washer and the hand-wash sink (washer
+    // hose + splashes); the long slot drain under the open strip is added with the roof below
+    groups.grounds.add(box(0.12, 0.006, 0.12, mat(0xb8bdc2, { metal: 0.8, rough: 0.3 }), { pos: [X1 - 0.85, 0.013, zEnc + 0.065 + 0.5], cast: false }));
   } else {
     // dry tropical garden: cemented yard with pebble planting beds along the two side walls
     finishFloor(groups.grounds, X0, X1, zEnc, zBL, 0.0, TEX.cement);              // cement base
@@ -468,6 +470,24 @@ export function buildHouse(textures = {}, L, version = 'default') {
     rs.rotation.x = -Math.PI / 2;          // shape (x, -z) → floor plan; extrude → up
     rs.position.y = FH - SLAB; rs.castShadow = rs.receiveShadow = true;
     groups.structure.add(rs);
+
+    // The 60 cm open strip, in a frame that follows the slanted back wall
+    // (local x = along the wall, local z = across the strip toward the wall).
+    const ang = -Math.atan2(zBR - zBL, X1 - X0), sLen = Math.hypot(X1 - X0, zBR - zBL) - T;
+    const sDep = (GAP - T / 2) * Math.cos(ang), zMid = (zBL + zBR) / 2;
+    const strip = (y) => { const g = new THREE.Group(); g.position.set((X0 + X1) / 2, y, zMid - GAP + sDep / 2); g.rotation.y = ang; groups.structure.add(g); return g; };
+    const black = mat(0x1d1f22, { metal: 0.5, rough: 0.45 }), inox = mat(0xb8bdc2, { metal: 0.8, rough: 0.3 });
+    // security grille (teralis) laid across the gap at roof level: lets sun + air in, keeps
+    // people and cats out
+    const gr = strip(FH - 0.03);
+    [-sDep / 2 + 0.02, 0, sDep / 2 - 0.02].forEach(z => gr.add(box(sLen, 0.04, 0.03, black, { pos: [0, 0, z] })));
+    for (let x = -sLen / 2 + 0.06; x <= sLen / 2 - 0.05; x += 0.12) gr.add(box(0.016, 0.03, sDep - 0.03, black, { pos: [x, 0, 0], cast: false }));
+    // drip edge under the roof edge so rain doesn't run back along the ceiling
+    strip(FH - SLAB - 0.025).add(box(sLen, 0.05, 0.03, black, { pos: [0, 0, -sDep / 2 + 0.015] }));
+    // long stainless slot drain on the floor along the back wall (the strip floor falls to it)
+    const dr = strip(0.012);
+    dr.add(box(sLen - 0.2, 0.006, 0.1, inox, { pos: [0, 0, sDep / 2 - 0.12], cast: false }));
+    for (let x = -sLen / 2 + 0.15; x < sLen / 2 - 0.12; x += 0.05) dr.add(box(0.012, 0.008, 0.08, mat(0x55585c), { pos: [x, 0.001, sDep / 2 - 0.12], cast: false }));
   }
 
   /* ===== Phase 2 backyard: left column (kamar/shower/gudang) + laundry + open Taman ===== */

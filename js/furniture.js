@@ -492,7 +492,7 @@ export function canopy(w = 2.6, d = 2.2, h = 2.2, color = 0xdacbab) {
 }
 
 // Jemuran — clothesline between two posts, with a few hanging clothes.
-export function jemuran(w = 2.2, h = 1.6) {
+export function jemuran(w = 2.2, h = 1.6, { wheels = false } = {}) {
   const g = G();
   const post = mat(0xb8bdc2, { metal: 0.4, rough: 0.5 });
   g.add(cyl(0.03, 0.03, h, post, { pos: [-w / 2, h / 2, 0], seg: 8 }));
@@ -509,7 +509,16 @@ export function jemuran(w = 2.2, h = 1.6) {
     const c = box(0.42, 0.55, 0.02, mat(cols[i % 4], { rough: 0.95, side: THREE.DoubleSide }));
     c.position.set(x, h - 0.32, ((i % 3) - 1) * 0.18); g.add(c);
   });
-  return g;
+  if (!wheels) return g;
+  // on lockable castors: a foot bar under each end with two wheels, so it can be rolled
+  // under the roof in seconds when it rains
+  const o = G(); g.position.y = 0.075; o.add(g);
+  const foot = mat(0x1d1f22, { metal: 0.5, rough: 0.45 }), tyre = mat(0x141414, { rough: 0.8 });
+  [-w / 2, w / 2].forEach(x => {
+    o.add(box(0.05, 0.03, 0.56, foot, { pos: [x, 0.075, 0] }));
+    [-0.24, 0.24].forEach(z => { const wh = cyl(0.035, 0.035, 0.025, tyre, { pos: [x, 0.035, z], seg: 14 }); wh.rotation.z = Math.PI / 2; o.add(wh); });
+  });
+  return o;
 }
 
 // Folding camping chair (X-frame + fabric seat/back).
