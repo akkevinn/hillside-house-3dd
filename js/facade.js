@@ -158,7 +158,7 @@ export function buildFacade(groups, L, M, TEX = {}) {
       if (axis === 'z') c.rotation.x = Math.PI / 2;
       c.position.set(x, y, z); c.castShadow = true; G.add(c); return c;
     };
-    const vz1 = pz0 - 0.04, vz0 = vz1 - 1.3, ph = 0.12, mx = W - 0.26, py = ph + 0.11;
+    const vz1 = pz0 - 0.04, vz0 = 0.7, ph = 0.12, mx = W - 0.26, py = ph + 0.11;
     bx(G, W - 0.55, W, 0, ph, vz0, vz1, M.charcoal);                     // plinth
     cyl(0.025, py - ph, pvc, mx, (ph + py) / 2, vz1 - 0.1);              // PVC riser by the wall
     cyl(0.025, 0.14, pvc, mx, py, vz1 - 0.17, 'z');                      // PVC elbow run
@@ -173,6 +173,46 @@ export function buildFacade(groups, L, M, TEX = {}) {
     cyl(0.03, 0.05, brass, mx, py, vz1 - 0.66, 'z');                     // outlet valve
     cyl(0.022, py - ph, blk, mx, (ph + py) / 2 - 0.02, vz1 - 0.7);       // black pipe down into the plinth
     cyl(0.025, 0.24, white, W - 0.12, ph + 0.12, vz0 + 0.35);            // capped white PVC stub
+
+    // In front of the plinth, at the street edge (photo): a young street tree tied to three
+    // bamboo stakes in a small soil patch, and a tall galvanised street-light pole whose arm
+    // reaches out along the row with an LED head.
+    const soil = new THREE.Mesh(new THREE.CircleGeometry(0.32, 20), P(0x4a3624, { roughness: 1 }));
+    soil.rotation.x = -Math.PI / 2; soil.position.set(W + 0.1, 0.012, 0.42); soil.receiveShadow = true; G.add(soil);
+    const tree = new THREE.Group(); tree.position.set(W + 0.1, 0, 0.42); G.add(tree);
+    const bark = P(0x6b5a45, { roughness: 0.9 }), bamboo = P(0xa58a5a, { roughness: 0.8 }), leaf = P(0x4e7a35, { roughness: 0.9 });
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.035, 3.6, 10), bark);
+    trunk.position.set(0, 1.8, 0); trunk.rotation.z = 0.03; trunk.castShadow = true; tree.add(trunk);
+    for (let k = 0; k < 3; k++) {                                         // bamboo tripod
+      const a = k * 2.1 + 0.4, st = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 2.1, 6), bamboo);
+      st.position.set(Math.cos(a) * 0.16, 1.02, Math.sin(a) * 0.16);
+      st.rotation.set(Math.sin(a) * 0.14, 0, -Math.cos(a) * 0.14); st.castShadow = true; tree.add(st);
+    }
+    // sparse young canopy: small leaf clusters on short side shoots from ~1.8 m up
+    for (let k = 0; k < 14; k++) {
+      const y = 1.8 + k * 0.13, a = k * 2.4, r = 0.12 + (k % 3) * 0.08;
+      const lc = new THREE.Mesh(new THREE.IcosahedronGeometry(0.09 + (k % 4) * 0.025, 0), leaf);
+      lc.position.set(Math.cos(a) * r, y, Math.sin(a) * r); lc.scale.set(1.3, 0.7, 1.1); lc.castShadow = true; tree.add(lc);
+      if (k % 2 === 0) { const tw = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.008, r, 5), bark);
+        tw.position.set(Math.cos(a) * r / 2, y - 0.03, Math.sin(a) * r / 2); tw.rotation.set(Math.sin(a) * 1.2, 0, -Math.cos(a) * 1.2); tree.add(tw); }
+    }
+    const galv = P(0xb9bec4, { metalness: 0.75, roughness: 0.38 }), PH = 8.2;
+    const pole = new THREE.Group(); pole.position.set(W + 0.75, 0, 0.2); G.add(pole);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.08, 0.4), P(0x9d9a93, { roughness: 0.95 }));
+    foot.position.y = 0.04; foot.receiveShadow = true; pole.add(foot);
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.025, 0.28), galv); plate.position.y = 0.09; pole.add(plate);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.085, PH, 16), galv);
+    shaft.position.y = PH / 2 + 0.1; shaft.castShadow = true; pole.add(shaft);
+    const armLen = 2.6, armTilt = 0.26;                                    // ~15 deg up, along the row (+x)
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, armLen, 12), galv);
+    arm.rotation.z = -(Math.PI / 2 - armTilt);
+    arm.position.set(Math.cos(armTilt) * armLen / 2, PH - 0.3 + Math.sin(armTilt) * armLen / 2, 0); arm.castShadow = true; pole.add(arm);
+    const hx = Math.cos(armTilt) * armLen, hy = PH - 0.3 + Math.sin(armTilt) * armLen;
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.07, 0.24), P(0x8e949a, { metalness: 0.6, roughness: 0.4 }));
+    head.position.set(hx + 0.2, hy + 0.02, 0); head.rotation.z = armTilt * 0.6; head.castShadow = true; pole.add(head);
+    const lens = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.01, 0.18), M.light);
+    lens.position.set(hx + 0.2, hy - 0.02, 0); lens.rotation.z = armTilt * 0.6; pole.add(lens);
+    const sl = new THREE.PointLight(0xf4f1e8, 0, 18, 1.6); sl.position.set(hx + 0.2, hy - 0.15, 0); pole.add(sl); lights.push(sl);
   }
 
   /* ================= LANTAI 2 (cantilevered over the carport) ================= */
