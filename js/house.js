@@ -325,8 +325,9 @@ export function buildHouse(textures = {}, L, version = 'default') {
   slab(groups.roof, X0, X1, zF2, f2Back, 2 * FH, mat(0xd6d2c8, { rough: 0.9 }));
 
   /* finishes */
-  finishFloor(groups.structure, X0, splitX, zCar, gfBack, 0, TEX.wood);
-  finishFloor(groups.structure, splitX, X1, zCar, gfBack, 0, TEX.tile);
+  // ground floor: light warm-grey tiles throughout, as handed over (Phase 3 keeps its old finishes)
+  finishFloor(groups.structure, X0, splitX, zCar, gfBack, 0, ph3 ? TEX.wood : (TEX.floorTile || TEX.tile));
+  finishFloor(groups.structure, splitX, X1, zCar, gfBack, 0, ph3 ? TEX.tile : (TEX.floorTile || TEX.tile));
   // the extension reaches 1.5 m back; its rear 0.7 m sticks out past the L2 floor → roof it at FH
   if (ph2) slab(groups.structure, X0, X1, f2Back, gfBack, FH, mat(0xcaa46f, { rough: 0.85 }));
   if (ph3) {
@@ -344,8 +345,8 @@ export function buildHouse(textures = {}, L, version = 'default') {
   finishFloor(groups.grounds, X0, X1, 0, zCar, 0, TEX.carport || TEX.paving);   // grooved concrete carport
   // ground-floor ceiling, open over the stairwell
   [[X0, X1, zCar, ST.z0], [X0, ST.x0, ST.z0, gfBack], [ST.x0, ST.cx, ST.cz, ST.z1], [ST.x0, X1, ST.z1, gfBack]]
-    .forEach(([a, b, c, d]) => ceiling(groups.structure, a, b, c, d, FH - 0.02));
-  ceiling(groups.structure, X0, X1, zF2, f2Back, 2 * FH - 0.02);
+    .forEach(([a, b, c, d]) => ceiling(groups.structure, a, b, c, d, FH - SLAB - 0.005));   // under the slab, not inside it
+  ceiling(groups.structure, X0, X1, zF2, f2Back, 2 * FH - SLAB - 0.005);
 
   /* ===== GROUND walls ===== */
   // openings only — frames, glass and the door leaf are built by facade.js

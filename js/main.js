@@ -82,6 +82,8 @@ Object.assign(tex, {
 });
 // backyard as built: dark-grey 60 cm matte floor tiles (photo)
 tex.yardTile = TX.tile({ color: '#5c5d5f', grout: '#47484a' }); tex.yardTile.repeat.set(1 / 1.2, 1 / 1.2);
+// inside, as handed over: light warm-grey 60 cm matte tiles (replaces the wood placeholder)
+tex.floorTile = TX.tile({ color: '#dcd8d0', grout: '#c6c1b7' });
 tex.speckle.repeat.set(1.5, 1.5); tex.roof.repeat.set(4, 1); tex.porchTile.repeat.set(1 / 1.2, 1 / 1.2);
 
 /* ============================ model build / rebuild ============================ */
@@ -131,11 +133,25 @@ function furnish(L, floor0, floor1, labels, lights) {
     put(floor0, F.sofa(1.15, PAL.fabricBlue), 1.38, R.living.z1 - 0.4, Math.PI);
     put(floor0, F.plant(1.5), R.living.x0 + 0.35, R.living.z0 + 0.35);
   } else {
-    const sz = R.living.z1 + 0.65;                                                        // main sofa line, mid-room
-    put(floor0, F.rug(2.4, 2.0, PAL.fabricSand), 1.65, sz - 1.05);
-    put(floor0, F.sofa(1.8, PAL.fabricBlue), 1.7, sz, Math.PI);                           // main sofa, faces the front
-    put(floor0, F.sofa(1.15, PAL.fabricBlue), 0.55, sz - 0.5 - 0.6, Math.PI / 2);         // return arm on the left, faces in
-    put(floor0, F.coffeeTable(), 1.75, sz - 1.1, 0);
+    // Warm Tropical Minimal — the agreed living-room design (the Gemini renders are made from
+    // screenshots of exactly this): oatmeal-linen L-sofa in the middle of the room, round jute
+    // rug, light-oak coffee table, rattan pendant; on the left wall an oak sideboard with rattan
+    // doors (kids' books + toy baskets) under a botanical print and two floating shelves; black
+    // floor lamp; sheer linen curtains at the front window. No TV, no indoor plants.
+    const sz = R.living.z1 + 0.65, sx = 2.2, oat = 0xd9cdb8;
+    put(floor0, F.roundRug(1.1), 2.2, sz - 1.05);
+    put(floor0, F.sofa(1.8, oat), sx, sz, Math.PI);                                       // main sofa, faces the front
+    put(floor0, F.sofa(1.15, oat), 1.05, sz - 1.1, Math.PI / 2);                          // return arm, faces in
+    [[sx - 0.55, sz + 0.28, 0x6b7a4a], [sx + 0.05, sz + 0.28, 0xb5653f], [sx + 0.55, sz + 0.28, 0x6b7a4a]]
+      .forEach(([x, z, c]) => put(floor0, F.box(0.4, 0.38, 0.12, c), x, z, 0, 0.66));     // throw pillows
+    put(floor0, F.box(0.12, 0.38, 0.4, 0xb5653f), 0.73, sz - 1.4, 0, 0.66);
+    put(floor0, F.oakCoffeeTable(), 2.35, sz - 1.1);
+    put(floor0, F.floorLamp(), 0.85, sz - 0.05, Math.PI / 2);
+    put(floor0, F.rattanSideboard(1.4), 0.065 + 0.2, R.living.z0 + 0.95, Math.PI / 2);
+    put(floor0, F.wallDecor(), 0.07, R.living.z0 + 0.95, Math.PI / 2);
+    const cz = R.living.z0 + 0.065 + 0.04;                                                 // just inside the front wall
+    put(floor0, F.sheerCurtain(0.4), 0.95, cz, 0);
+    put(floor0, F.sheerCurtain(0.4), 2.2, cz, 0);
   }
   // dining — round table (default); in "New Born Baby" the table is removed and the space
   // becomes a temporary sleeping area for mother + baby (husband uses the sofa as a sofa bed)
@@ -160,7 +176,8 @@ function furnish(L, floor0, floor1, labels, lights) {
   // the under-stair cabinet's door gap is under the stair itself, so the kitchen starts with the
   // fridge (against the right wall, facing the dining) and a full counter runs to the back wall
   const fz0 = R.kitchen.z0 + 0.02, fz1 = fz0 + 0.7, kBack = R.kitchen.z1 - 0.065, kLen = kBack - fz1 - 0.03;
-  put(floor0, F.kitchenLinear(kLen), R.kitchen.x1 - 0.34, (fz1 + 0.03 + kBack) / 2, Math.PI / 2);
+  // minimal low-cost kitchen set (oak top on a black frame, curtain, open shelves) — Phase 3 keeps the old one
+  put(floor0, version === 'phase3' ? F.kitchenLinear(kLen) : F.minimalKitchen(kLen), R.kitchen.x1 - 0.34, (fz1 + 0.03 + kBack) / 2, Math.PI / 2);
   put(floor0, F.fridge(), R.kitchen.x1 - 0.065 - 0.36, (fz0 + fz1) / 2, -Math.PI / 2);
   // Phase 2: the kitchen now reaches into the extension → continue the counter along the right wall
   if (version === 'phase2' || version === 'phase3') put(floor0, F.kitchenLinear(1.1), R.kitchen.x1 - 0.34, R.kitchen.z1 + 0.7, Math.PI / 2);
@@ -301,7 +318,13 @@ function furnish(L, floor0, floor1, labels, lights) {
   }
 
   /* pendants + lamps */
-  [[lx, lz], [dx, dz], [kx, kz]].forEach(([x, z]) => put(floor0, F.pendant(0.6), x, z, 0, FH - 0.06));
+  if (version === 'phase3') [[lx, lz], [dx, dz], [kx, kz]].forEach(([x, z]) => put(floor0, F.pendant(0.6), x, z, 0, FH - 0.06));
+  else {
+    // one rattan pendant over the sofa + round downlights (no black cone pendants)
+    put(floor0, F.rattanPendant(FH - 0.225, 0.6), 2.3, R.living.z1 - 0.45);
+    [[2.4, R.living.z0 + 0.6], [1.2, R.dining.z1 - 0.6], [R.kitchen.x0 + 0.5, (R.kitchen.z0 + R.kitchen.z1) / 2]]
+      .forEach(([x, z]) => put(floor0, F.ceilingLight(FH - 0.225), x, z));
+  }
   [[1.8, R.master.z0 + 1.1], [b2x, b2z], [b3x, b3z], [hx, hz]].forEach(([x, z]) => put(floor1, F.pendant(0.5), x, z, 0, 2 * FH - 0.06));
   lampAt(floor0, lx, 2.5, lz); lampAt(floor0, dx, 2.5, dz); lampAt(floor0, kx, 2.5, kz);
   lampAt(floor1, mx, FH + 2.4, R.master.z0 + 1.2); lampAt(floor1, b2x, FH + 2.4, b2z); lampAt(floor1, b3x, FH + 2.4, b3z);

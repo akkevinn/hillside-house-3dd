@@ -797,3 +797,105 @@ export function snakePlant(h = 0.8) {
 export function ceilingLight(ceilY = 2.78) {
   return G(cyl(0.13, 0.13, 0.03, mat(0xffffff, { emissive: 0xfff2d6, emissiveIntensity: 0.9 }), { pos: [0, ceilY - 0.015, 0], seg: 24, cast: false }));
 }
+
+/* ===================== living room — Warm Tropical Minimal (Phase 1) ===================== */
+const OAK = 0xc9a06a, RATTAN = 0xc8a46e, BLACK = 0x1d1f22, LINEN = 0xeae4d8;
+
+// Minimal low-cost kitchen: oak top on a black metal frame, linen curtain instead of lower
+// doors, stainless sink + 2-burner hob, NO upper cabinets — two open oak shelves and a black
+// utensil rail on the wall. Back against a wall at +z (same convention as kitchenLinear).
+export function minimalKitchen(len = 1.5) {
+  const g = G(), ctH = 0.88, d = 0.6, blk = mat(BLACK, { metal: 0.5, rough: 0.45 });
+  g.add(box(len, 0.04, d, OAK, { pos: [0, ctH, 0], rough: 0.55 }));                                    // oak top
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => g.add(box(0.035, ctH - 0.02, 0.035, blk, { pos: [sx * (len / 2 - 0.03), (ctH - 0.02) / 2, sz * (d / 2 - 0.03)] })));
+  [0.12, ctH - 0.04].forEach(y => g.add(box(len, 0.03, 0.03, blk, { pos: [0, y, -d / 2 + 0.03] })));  // front rails
+  g.add(box(len - 0.1, 0.02, d - 0.08, OAK, { pos: [0, 0.14, 0], rough: 0.6 }));                        // low shelf
+  const cur = mat(LINEN, { rough: 0.95, side: THREE.DoubleSide });
+  for (let i = 0; i < Math.round(len / 0.12); i++) {                                                  // gathered curtain
+    const x = -len / 2 + 0.06 + i * 0.12;
+    g.add(box(0.11, ctH - 0.18, 0.012, cur, { pos: [x, (ctH - 0.18) / 2 + 0.06, -d / 2 - 0.01 + (i % 2) * 0.018] }));
+  }
+  const sx = -len / 2 + 0.32, hx = len / 2 - 0.3;
+  g.add(box(0.44, 0.02, 0.36, PAL.steel, { pos: [sx, ctH + 0.025, -0.02], metal: 0.85, rough: 0.25 }));
+  g.add(cyl(0.015, 0.015, 0.26, PAL.steel, { pos: [sx, ctH + 0.15, 0.2], metal: 0.9, rough: 0.2 }));
+  g.add(box(0.4, 0.02, 0.36, 0x121417, { pos: [hx, ctH + 0.03, -0.02], rough: 0.25, metal: 0.2 }));
+  [-0.09, 0.09].forEach(o => g.add(cyl(0.065, 0.065, 0.012, 0x2a2c2f, { pos: [hx + o, ctH + 0.045, -0.02], seg: 16 })));
+  // open oak shelves + black utensil rail on the wall
+  [1.5, 1.85].forEach(y => g.add(box(len - 0.1, 0.03, 0.24, OAK, { pos: [0, y, d / 2 - 0.12] })));
+  [[-0.4, 1.5, 0xf4f1ea], [-0.25, 1.5, 0xf4f1ea], [0.1, 1.5, 0xb5653f], [0.3, 1.85, 0xf4f1ea], [-0.3, 1.85, 0xd9cdb8]]
+    .forEach(([x, y, c]) => g.add(cyl(0.05, 0.05, 0.12, c, { pos: [x, y + 0.075, d / 2 - 0.12], seg: 12 })));
+  g.add(box(len - 0.3, 0.015, 0.015, blk, { pos: [0, 1.3, d / 2 - 0.02] }));
+  [-0.3, -0.18, -0.06, 0.06].forEach(x => g.add(box(0.025, 0.22, 0.01, PAL.steel, { pos: [x, 1.18, d / 2 - 0.03], metal: 0.8 })));
+  return g;
+}
+
+export function roundRug(r = 1.1, color = 0xc4a676) {
+  const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48), mat(color, { rough: 1 }));
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.012; m.receiveShadow = true;
+  const ring = new THREE.Mesh(new THREE.RingGeometry(r * 0.55, r * 0.58, 48), mat(0xa88a5c, { rough: 1 }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.014;
+  return G(m, ring);
+}
+
+export function oakCoffeeTable() {
+  const g = G(), o = mat(OAK, { rough: 0.55 });
+  g.add(box(1.0, 0.05, 0.6, o, { pos: [0, 0.4, 0] }));
+  [[-0.44, -0.24], [0.44, -0.24], [-0.44, 0.24], [0.44, 0.24]].forEach(([x, z]) => g.add(box(0.06, 0.38, 0.06, o, { pos: [x, 0.19, z] })));
+  g.add(cyl(0.13, 0.08, 0.07, 0xe9e4da, { pos: [0.15, 0.46, 0], seg: 20, rough: 0.4 }));   // ceramic bowl
+  return g;
+}
+
+// Woven rattan dome pendant; origin on the floor, shade hangs `drop` below ceilY.
+export function rattanPendant(ceilY = 2.98, drop = 0.75) {
+  const g = G(), y = ceilY - drop;
+  const shade = new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(RATTAN, { rough: 0.9, side: THREE.DoubleSide }));
+  shade.position.y = y; shade.scale.y = 1.15; shade.castShadow = true; g.add(shade);
+  g.add(cyl(0.004, 0.004, drop, BLACK, { pos: [0, y + drop / 2, 0], seg: 4, cast: false }));
+  g.add(cyl(0.05, 0.05, 0.02, mat(0xffffff, { emissive: 0xffe2b5, emissiveIntensity: 1 }), { pos: [0, y + 0.02, 0], seg: 14, cast: false }));
+  return g;
+}
+
+// Low light-oak sideboard with woven rattan door fronts; picture books + toy baskets on top.
+export function rattanSideboard(len = 1.4) {
+  const g = G(), d = 0.4, h = 0.7, o = mat(OAK, { rough: 0.55 }), rt = mat(RATTAN, { rough: 0.95 });
+  g.add(box(len, h - 0.12, d, o, { pos: [0, 0.12 + (h - 0.12) / 2, 0] }));
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => g.add(box(0.04, 0.12, 0.04, o, { pos: [sx * (len / 2 - 0.05), 0.06, sz * (d / 2 - 0.05)] })));
+  const n = Math.round(len / 0.35), dw = len / n;
+  for (let i = 0; i < n; i++) g.add(box(dw - 0.03, h - 0.2, 0.01, rt, { pos: [-len / 2 + dw * (i + 0.5), 0.12 + (h - 0.12) / 2, d / 2 + 0.005] }));
+  [[0xd1584a, 0.24], [0x5b8fb9, 0.2], [0xf0c34e, 0.22], [0x6b9c5a, 0.18]].forEach(([c, hh], i) =>
+    g.add(box(0.03, hh, 0.18, c, { pos: [-len / 2 + 0.15 + i * 0.035, h + hh / 2, 0] })));
+  [len / 2 - 0.25, len / 2 - 0.6].forEach(x => g.add(cyl(0.13, 0.11, 0.2, RATTAN, { pos: [x, h + 0.1, 0], seg: 16, rough: 0.95 })));
+  return g;
+}
+
+// Framed botanical print + two slim floating oak shelves (for a wall facing +z).
+export function wallDecor() {
+  const g = G();
+  g.add(box(0.6, 0.8, 0.03, BLACK, { pos: [-0.35, 1.6, 0] }));
+  g.add(box(0.52, 0.72, 0.01, 0xeeeadf, { pos: [-0.35, 1.6, 0.02] }));
+  g.add(box(0.06, 0.5, 0.005, 0x4e7a35, { pos: [-0.35, 1.6, 0.03] }));
+  [1.45, 1.8].forEach(y => {
+    g.add(box(0.5, 0.025, 0.18, OAK, { pos: [0.35, y, 0.09] }));
+    g.add(box(0.04, 0.2, 0.14, 0xb5653f, { pos: [0.2, y + 0.11, 0.09] }));
+    g.add(cyl(0.05, 0.04, 0.15, 0xe9e4da, { pos: [0.45, y + 0.09, 0.09], seg: 14 }));
+  });
+  return g;
+}
+
+// Black metal floor reading lamp with a small dome head.
+export function floorLamp() {
+  const g = G(), b = mat(BLACK, { metal: 0.5, rough: 0.45 });
+  g.add(cyl(0.14, 0.14, 0.02, b, { pos: [0, 0.01, 0], seg: 20 }));
+  g.add(cyl(0.012, 0.012, 1.45, b, { pos: [0, 0.73, 0], seg: 8 }));
+  const arm = box(0.4, 0.015, 0.015, b, { pos: [0.18, 1.48, 0] }); arm.rotation.z = -0.25; g.add(arm);
+  g.add(cyl(0.05, 0.1, 0.12, b, { pos: [0.36, 1.38, 0], seg: 16 }));
+  return g;
+}
+
+// Sheer linen curtain panel (gathered), hanging from a black rod; w along x, faces +z.
+export function sheerCurtain(w = 0.4, h = 2.5) {
+  const g = G(), m = mat(0xf6f3ec, { rough: 0.95, opacity: 0.75, side: THREE.DoubleSide });
+  const n = Math.max(3, Math.round(w / 0.07));
+  for (let i = 0; i < n; i++) g.add(box(w / n + 0.01, h, 0.006, m, { pos: [-w / 2 + (i + 0.5) * w / n, h / 2 + 0.05, (i % 2) * 0.03], cast: false }));
+  return g;
+}
