@@ -59,6 +59,9 @@ export function cyl(rt, rb, h, color, o = {}) {
 }
 
 function G(...children) { const g = new THREE.Group(); children.forEach(c => c && g.add(c)); return g; }
+// mark a ceiling fixture (cove band, downlight, pendant): main.js hides it whenever the camera is
+// above that ceiling (top / dollhouse views), so it never covers the room seen from above
+function tagCeil(ceilY, g) { g.userData.ceilY = ceilY; return g; }
 
 /* ------------------------------------------------------------------ rug */
 export function rug(w, d, color) {
@@ -451,6 +454,7 @@ export function pendant(drop = 0.5) {
   g.add(cyl(0.005, 0.005, drop, 0x222, { pos: [0, -drop / 2, 0], seg: 6, cast: false }));
   g.add(cyl(0.16, 0.05, 0.2, 0x2a2c2f, { pos: [0, -drop - 0.1, 0], seg: 18, rough: 0.5 }));
   g.add(cyl(0.05, 0.05, 0.02, 0xffe9b0, { pos: [0, -drop - 0.19, 0], seg: 16, emissive: 0xffe9b0, emissiveIntensity: 1.2, cast: false }));
+  g.userData.ceilY = 0;          // ceiling fixture: hidden when the camera looks down from above it
   return g;
 }
 
@@ -795,7 +799,7 @@ export function snakePlant(h = 0.8) {
 
 // Surface-mounted round LED ceiling light; origin on the floor, disc hangs at ceilY.
 export function ceilingLight(ceilY = 2.78) {
-  return G(cyl(0.13, 0.13, 0.03, mat(0xffffff, { emissive: 0xfff2d6, emissiveIntensity: 0.9 }), { pos: [0, ceilY - 0.015, 0], seg: 24, cast: false }));
+  return tagCeil(ceilY, G(cyl(0.13, 0.13, 0.03, mat(0xffffff, { emissive: 0xfff2d6, emissiveIntensity: 0.9 }), { pos: [0, ceilY - 0.015, 0], seg: 24, cast: false })));
 }
 
 /* ===================== living room — Warm Tropical Minimal (Phase 1) ===================== */
@@ -852,6 +856,7 @@ export function rattanPendant(ceilY = 2.98, drop = 0.75) {
   shade.position.y = y; shade.scale.y = 1.15; shade.castShadow = true; g.add(shade);
   g.add(cyl(0.004, 0.004, drop, BLACK, { pos: [0, y + drop / 2, 0], seg: 4, cast: false }));
   g.add(cyl(0.05, 0.05, 0.02, mat(0xffffff, { emissive: 0xffe2b5, emissiveIntensity: 1 }), { pos: [0, y + 0.02, 0], seg: 14, cast: false }));
+  g.userData.ceilY = ceilY;
   return g;
 }
 
@@ -1171,6 +1176,7 @@ export function coveBand(len, ceilY = 3.0, w = 0.3) {
   g.add(glow);
   // two small recessed spots in the band (accent on the wall below)
   [-len / 4, len / 4].forEach(x => g.add(cyl(0.035, 0.035, 0.01, mat(0xffffff, { emissive: 0xffe2b5, emissiveIntensity: 1 }), { pos: [x, y0 - 0.004, w / 2], seg: 16, cast: false })));
+  g.userData.ceilY = ceilY;
   return g;
 }
 

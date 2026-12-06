@@ -461,7 +461,12 @@ function rebuild() {
   const colliders = []; [house, floor0].forEach(r => r.traverse(o => { if (o.isMesh && o.userData.collide) colliders.push(o); }));   // + built-ins like the backyard gudang
   content.updateMatrixWorld(true);   // so collider world matrices are current for the first raycast
 
-  model = { house, groups, floor0, floor1, labels, lights, upperStructure, colliders, L };
+  // ceiling fixtures (cove bands, downlights, pendants): shown only while the camera is below
+  // their ceiling, i.e. inside the room (walk mode, eye-level shots). From the top or dollhouse
+  // views they're hidden so they never cover the rooms.
+  const ceilFix = [];
+  [floor0, floor1].forEach(f => f.children.forEach(o => { if (o.userData.ceilY !== undefined) ceilFix.push({ o, y: o.position.y + o.userData.ceilY }); }));
+  model = { house, groups, floor0, floor1, labels, lights, upperStructure, colliders, L, ceilFix };
   applyVisibility(); applyTime(); updateLegend();
   orbit.target.set(0, 1.4, 0);
 }
@@ -692,6 +697,7 @@ function tick() {
     o.position.x = THREE.MathUtils.clamp(o.position.x, -model.L.W / 2 + 0.35, model.L.W / 2 - 0.35);
     o.position.z = THREE.MathUtils.clamp(o.position.z, -model.L.center.cz + 0.5, model.L.zBL - model.L.center.cz - 0.5);
   } else if (!flying) orbit.update();
+  if (model?.ceilFix) { const cy = camera.position.y; for (const c of model.ceilFix) c.o.visible = cy < c.y - 0.02; }
   sun.target.position.set(0, 1, 0);
   if (composer && aoEnabled) {
     try { composer.render(); }                 // never let an AO failure freeze the loop
