@@ -267,29 +267,29 @@ function furnish(L, floor0, floor1, labels, lights) {
   } else {
     // MASTER — Warm Tropical Minimal. King bed with its head on the LEFT wall, so it faces the
     // ensuite (KM/WC 1) door, not the facade; the storage/charging cabinet behind it is the
-    // headboard; no bedside cabinets. The BIG piece is the wardrobe: 60 cm deep on the right
-    // wall (ensuite door → stairwell corner) plus a single tall column right of the entry door.
-    // A smaller display cabinet (photos, items, a few books) on the rear wall left of the door;
-    // makeup table in front of the tall window, facing the daylight, with a standing mirror.
+    // headboard; no bedside cabinets. The BIG piece is ONE built-in wardrobe, floor to ceiling,
+    // 60 cm deep, wrapping the stairwell corner: right wall (ensuite door → corner) + a column
+    // right of the entry door. (Not on the rear-left wall: 60 cm there would leave ~30 cm on
+    // each side of the king bed.) Rear-left wall stays empty for now (no library). Makeup table
+    // in the front-right corner on the RIGHT wall, mirror on that solid wall, window light from
+    // the side — never facing the window.
     const M = R.master, face = 0.065;
-    const shelfFront = M.z1 - face - 0.3;
-    const bz = (M.z0 + face + shelfFront) / 2;                     // bed centred between front wall and shelf
+    const bz = (M.z0 + face + M.z1 - face) / 2;                    // bed centred front-to-back (~60 cm each side)
     put(floor1, F.rug(2.3, 2.6, 0xcdb89a), 1.75, bz, 0, FH);
     put(floor1, F.headboardCabinet(2.4), M.x0 + face + 0.15, bz, Math.PI / 2, FH);
     put(floor1, F.kingBed(), M.x0 + face + 0.3 + 0.01 + 1.05, bz, Math.PI / 2, FH);
-    // wardrobe: right wall from past the ensuite door (z 4.2) to the stairwell corner (ST.z0)
+    const WH = FH - 0.24;                                          // wardrobe up to the ceiling
     const wz0 = 4.2 + 0.07, wz1 = L.ST.z0 - 0.03;
-    put(floor1, F.oakWardrobe(wz1 - wz0, 2.6, 3), M.x1 - face - 0.3, (wz0 + wz1) / 2, -Math.PI / 2, FH);
-    // + one tall column between the entry door and the stairwell wall
+    put(floor1, F.oakWardrobe(wz1 - wz0, WH, 3), M.x1 - face - 0.3, (wz0 + wz1) / 2, -Math.PI / 2, FH);
     const dB = 2.7 + 0.07, sx = L.ST.x0 - face;
-    put(floor1, F.oakWardrobe(sx - dB, 2.6, 1), (dB + sx) / 2, M.z1 - face - 0.3, Math.PI, FH);
-    // display cabinet on the rear wall, left of the entry door
-    const dA = 2.0 - 0.07;
-    put(floor1, F.displayShelf(dA - face, 2.1), (face + dA) / 2, M.z1 - face - 0.15, Math.PI, FH);
-    // makeup table in front of the tall front window; sheer curtains drawn to the sides
-    put(floor1, F.vanity(0.8, { tableMirror: true, stoolZ: 0.26 }), 3.33, M.z0 + face + 0.06 + 0.21, 0, FH);
+    put(floor1, F.oakWardrobe(sx - dB, WH, 1), (dB + sx) / 2, M.z1 - face - 0.3, Math.PI, FH);
+    // makeup table: right wall between the window corner and the ensuite door, round LED mirror
+    // on the wall; you sit facing the wall with the window light on your side
+    const vz = M.z0 + face + 0.02 + 0.3;
+    put(floor1, F.vanity(0.6), M.x1 - face - 0.21, vz, -Math.PI / 2, FH);
+    // sheer linen curtains at the tall window, both drawn to its left side
     put(floor1, F.sheerCurtain(0.3, 2.55), 2.7, M.z0 + face + 0.04, 0, FH);
-    put(floor1, F.sheerCurtain(0.2, 2.55), 3.82, M.z0 + face + 0.04, 0, FH);
+    put(floor1, F.sheerCurtain(0.15, 2.55), 3.0, M.z0 + face + 0.07, 0, FH);
   }
   // KM/WC 1 (master ensuite)
   put(floor1, F.shower(0.85, 0.95), R.wc1.x1 - 0.5, R.wc1.z0 + 0.55, 0, FH);

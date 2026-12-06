@@ -1010,15 +1010,16 @@ export function vanity(w = 0.9, { tableMirror = false, stoolZ = 0.42 } = {}) {
     [-0.29, -0.27].forEach(x => g.add(cyl(0.004, 0.004, 0.16, 0x2a2420, { pos: [x, 0.92, 0.05], seg: 6 })));
   } else {
   // round mirror with a warm LED halo, on the wall
-  const mz = -d / 2 + 0.01;
-  const halo = cyl(0.34, 0.34, 0.01, mat(0xffffff, { emissive: 0xffe6c4, emissiveIntensity: 0.6 }), { pos: [0, 1.38, mz], seg: 40, cast: false });
+  const mz = -d / 2 + 0.01, mr = Math.min(0.31, w / 2 - 0.04);   // mirror never wider than the table
+  const halo = cyl(mr + 0.03, mr + 0.03, 0.01, mat(0xffffff, { emissive: 0xffe6c4, emissiveIntensity: 0.6 }), { pos: [0, 1.38, mz], seg: 40, cast: false });
   halo.rotation.x = Math.PI / 2; g.add(halo);
-  const mirror = cyl(0.31, 0.31, 0.02, mat(0xd9e2e6, { metal: 0.9, rough: 0.05 }), { pos: [0, 1.38, mz + 0.012], seg: 40, cast: false });
+  const mirror = cyl(mr, mr, 0.02, mat(0xd9e2e6, { metal: 0.9, rough: 0.05 }), { pos: [0, 1.38, mz + 0.012], seg: 40, cast: false });
   mirror.rotation.x = Math.PI / 2; g.add(mirror);
   }
+  const k = w / 0.9;                                                // keep the clutter inside narrow tables
   [[-0.3, 0.1, 0xe9e4da], [-0.22, 0.07, 0xc9b79c], [-0.14, 0.12, 0xb5653f], [0.28, 0.05, 0xf4f1ea]].forEach(([x, hh, c]) =>
-    g.add(cyl(0.022, 0.022, hh, c, { pos: [x, 0.77 + hh / 2, -0.08], seg: 10, rough: 0.35 })));
-  g.add(box(0.22, 0.04, 0.16, RATTAN, { pos: [0.22, 0.79, -0.05] }));                    // small rattan tray
+    g.add(cyl(0.022, 0.022, hh, c, { pos: [x * k, 0.77 + hh / 2, -0.08], seg: 10, rough: 0.35 })));
+  g.add(box(0.22 * k, 0.04, 0.16, RATTAN, { pos: [0.22 * k, 0.79, -0.05] }));                    // small rattan tray
   // stool
   g.add(cyl(0.2, 0.2, 0.1, 0xc9b79c, { pos: [0, 0.45, stoolZ], seg: 24, rough: 0.97 }));
   g.add(cyl(0.02, 0.02, 0.4, blk, { pos: [0, 0.2, stoolZ], seg: 8 }));
