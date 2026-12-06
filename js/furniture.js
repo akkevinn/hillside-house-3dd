@@ -710,6 +710,26 @@ export function squareDiningSet(size = 0.8, wood = 0xc9a06a) {
   return g;
 }
 
+// Rectangular light-oak table (long axis along z) with two chairs on each long side,
+// as in the design render: the short end goes against the wall under the window.
+export function sideDiningSet(len = 1.1, wid = 0.8, wood = 0xc9a06a) {
+  const g = G(), topH = 0.75, tm = mat(wood, { rough: 0.6 });
+  g.add(box(wid, 0.04, len, tm, { pos: [0, topH, 0] }));
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) =>
+    g.add(box(0.05, topH - 0.04, 0.05, tm, { pos: [sx * (wid / 2 - 0.05), (topH - 0.04) / 2, sz * (len / 2 - 0.05)] })));
+  const d = wid / 2 + 0.22;
+  [-len / 4, len / 4].forEach(z => {
+    const l = chair(wood); l.position.set(-d, 0, z); l.rotation.y = Math.PI / 2; g.add(l);
+    const r = chair(wood); r.position.set(d, 0, z); r.rotation.y = -Math.PI / 2; g.add(r);
+  });
+  g.add(cyl(0.05, 0.04, 0.14, mat(0xe8eef0, { rough: 0.1, opacity: 0.7 }), { pos: [0, topH + 0.09, 0], seg: 14 }));
+  for (let i = 0; i < 6; i++) {
+    const a = i * 1.05, lf = box(0.03, 0.22, 0.008, mat(PAL.green, { rough: 0.8, side: THREE.DoubleSide }), { pos: [Math.cos(a) * 0.04, topH + 0.25, Math.sin(a) * 0.04] });
+    lf.rotation.set(Math.sin(a) * 0.4, a, Math.cos(a) * 0.4); g.add(lf);
+  }
+  return g;
+}
+
 // Small white utility sink on a steel stand with a wall tap.
 export function utilitySink() {
   const g = G(), steel = mat(0x9aa0a6, { metal: 0.6, rough: 0.35 });

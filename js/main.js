@@ -192,15 +192,16 @@ function furnish(L, floor0, floor1, labels, lights) {
     // 60 cm open strip along the back wall. (Looking from the yard at the house the kitchen
     // side, x near W, is on the left, so the laundry is there, by the kitchen plumbing.)
     const zW = L.zEnc + 0.065, W_ = L.W, yi = W_ - 0.065;
-    // laundry corner (kitchen side): washer against the house wall, shelf above it,
-    // utility sink + baskets along the side wall
-    put(floor0, F.washer(), W_ - 0.45, zW + 0.32, 0);
-    put(floor0, F.wallShelf(0.85, 1.5), W_ - 0.5, zW + 0.13, 0);
-    put(floor0, F.utilitySink(), yi - 0.21, zW + 0.95, -Math.PI / 2);
-    put(floor0, F.laundryBasket(), yi - 0.24, zW + 1.55, 0);
-    put(floor0, F.laundryBasket(0xc29a6a), yi - 0.24, zW + 2.0, 0.4);
-    // square table + 4 chairs in front of the 4-pane window
-    put(floor0, F.squareDiningSet(0.8), 3.0, zW + 0.9, 0);
+    // laundry corner (kitchen side), as in the render: washer and hand-wash sink side by side
+    // against the house wall (sink at the window's end, its tap just below the sill), shelf
+    // above the washer, two woven baskets along the side wall next to them
+    put(floor0, F.washer(), W_ - 0.4, zW + 0.32, 0);
+    put(floor0, F.wallShelf(0.85, 1.5), W_ - 0.45, zW + 0.13, 0);
+    put(floor0, F.utilitySink(), 3.75, zW + 0.22, 0);
+    put(floor0, F.laundryBasket(), yi - 0.24, zW + 1.0, 0);
+    put(floor0, F.laundryBasket(0xc29a6a), yi - 0.24, zW + 1.45, 0.4);
+    // dining, as in the render: table end against the wall under the window, two chairs per side
+    put(floor0, F.sideDiningSet(1.1, 0.8), 2.6, zW + 0.05 + 0.55, 0);
     // slim steel storage rack + two snake plants on the other side wall, past the door swing
     put(floor0, F.steelRack(0.9, 1.8, 0.4), 0.065 + 0.21, zW + 1.6, Math.PI / 2);
     put(floor0, F.snakePlant(0.85), 0.3, zW + 2.35);
