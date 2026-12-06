@@ -88,7 +88,7 @@ function windowSet(group, M, x0, x1, y0, y1, zo, { mullions = [], transoms = [],
  * Build the street facade. Returns point lights (porch downlight) for night mode.
  * groups: { wallsExt, structure, roof, grounds } from buildHouse.
  */
-export function buildFacade(groups, L, M, TEX = {}) {
+export function buildFacade(groups, L, M, TEX = {}, version = 'default') {
   const { W, zCar, zF2, f2Back, FH } = L;
   const T = 0.13, SLAB = 0.22;
   const zo1 = zCar - T / 2;          // outer face, ground-floor front wall
@@ -130,6 +130,38 @@ export function buildFacade(groups, L, M, TEX = {}) {
   const dl = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.012, 24), M.light);
   dl.position.set(2.86, 2.454, zCar - 0.62); E.add(dl);
   const pl = new THREE.PointLight(0xffd9a8, 0, 5, 2); pl.position.set(2.86, 2.38, zCar - 0.62); E.add(pl); lights.push(pl);
+
+  // CARPORT CANOPY (Phase 1/2 buy list; Phase 3 left as it was): covers the front of the
+  // driveway that the Lantai 2 overhang doesn't, from the L2 front face to ~30 cm short of the
+  // street edge, full width. Cantilevered on three stainless tie rods anchored to the L2 wall
+  // (clear of its windows), so there are no posts to hit with a car door. Black hollow-steel
+  // frame, smoke solar-polycarbonate sheets, falling 20 cm to a front gutter.
+  if (version !== 'phase3') {
+    const steel = new THREE.MeshStandardMaterial({ color: 0x1f2124, roughness: 0.45, metalness: 0.5 });
+    const sheet = new THREE.MeshPhysicalMaterial({ color: 0x8c949a, roughness: 0.25, metalness: 0, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
+    const zR = zo2 - 0.01, zFr = 0.3, yR = 2.72, yF = 2.52, dep = zR - zFr;
+    const ang = Math.atan2(yR - yF, dep);
+    const C = new THREE.Group(); E.add(C);
+    const beam = (x0, x1, y, z, h = 0.1, d = 0.06) => { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, h, d), steel); m.position.set((x0 + x1) / 2, y, z); m.castShadow = true; C.add(m); };
+    beam(0, W, yR, zR - 0.03);                                         // ledger on the L2 face
+    beam(0, W, yF, zFr, 0.12, 0.08);                                   // front beam
+    const gut = new THREE.Mesh(new THREE.BoxGeometry(W, 0.08, 0.1), steel); gut.position.set(W / 2, yF - 0.02, zFr - 0.08); C.add(gut);   // gutter
+    const len = Math.hypot(dep, yR - yF);
+    for (let i = 0; i <= 5; i++) {                                     // rafters
+      const x = Math.min(W - 0.03, Math.max(0.03, i * W / 5));
+      const r = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, len), steel);
+      r.position.set(x, (yR + yF) / 2, (zR + zFr) / 2); r.rotation.x = ang; r.castShadow = true; C.add(r);
+    }
+    const sh = new THREE.Mesh(new THREE.BoxGeometry(W, 0.008, len), sheet);
+    sh.position.set(W / 2, (yR + yF) / 2 + 0.045, (zR + zFr) / 2); sh.rotation.x = ang; sh.receiveShadow = true; C.add(sh);
+    const rod = new THREE.MeshStandardMaterial({ color: 0xb8bdc2, roughness: 0.3, metalness: 0.85 });
+    [0.4, 2.6, 4.9].forEach(x => {                                     // tie rods: L2 wall -> front beam
+      const a = new THREE.Vector3(x, 3.95, zo2), b = new THREE.Vector3(x, yF + 0.04, zFr + 0.05);
+      const l = a.distanceTo(b), m = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, l, 8), rod);
+      m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); C.add(m);
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, 0.015), steel); plate.position.set(x, 3.95, zo2 - 0.008); C.add(plate);
+    });
+  }
 
   // right-hand porch wall (shared with the neighbour's porch): low cream wall with a
   // charcoal coping + end cap, and a slim charcoal post up to the canopy

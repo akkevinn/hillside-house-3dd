@@ -523,7 +523,7 @@ export function buildHouse(textures = {}, L, version = 'default') {
 
   /* ===== street facade + pitched roof (the real house front) ===== */
   // Lantai 2 is a true cantilever over the carport (no columns), as built.
-  const lights = buildFacade(groups, L, FM, TEX);
+  const lights = buildFacade(groups, L, FM, TEX, version);
 
   // centre on origin
   const { cx, cz } = L.center;
