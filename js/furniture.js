@@ -998,10 +998,16 @@ export function vanity(w = 0.9, { tableMirror = false, stoolZ = 0.42 } = {}) {
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => g.add(box(0.025, 0.73, 0.025, blk, { pos: [sx * (w / 2 - 0.04), 0.365, sz * (d / 2 - 0.04)] })));
   if (tableMirror) {
     // round standing mirror on a black stand, on the table (the wall behind is a window)
-    g.add(box(0.2, 0.015, 0.12, blk, { pos: [0, 0.775, -0.1] }));
-    g.add(box(0.02, 0.22, 0.02, blk, { pos: [0, 0.88, -0.1] }));
-    const fr = cyl(0.2, 0.2, 0.02, blk, { pos: [0, 1.18, -0.1], seg: 36 }); fr.rotation.x = Math.PI / 2 - 0.08; g.add(fr);
-    const mi = cyl(0.185, 0.185, 0.01, mat(0xd9e2e6, { metal: 0.9, rough: 0.05 }), { pos: [0, 1.18, -0.088], seg: 36, cast: false }); mi.rotation.x = Math.PI / 2 - 0.08; g.add(mi);
+    // brass, not black, so from above it reads as a mirror and not a monitor
+    const brass = mat(0xb8955a, { metal: 0.7, rough: 0.35 });
+    g.add(cyl(0.08, 0.09, 0.015, brass, { pos: [0, 0.775, -0.1], seg: 20 }));
+    g.add(cyl(0.01, 0.01, 0.2, brass, { pos: [0, 0.88, -0.1], seg: 8 }));
+    const fr = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.012, 8, 40), brass); fr.position.set(0, 1.18, -0.1); fr.rotation.x = -0.15; g.add(fr);
+    const mi = cyl(0.19, 0.19, 0.008, mat(0xe3ecef, { metal: 0.9, rough: 0.05 }), { pos: [0, 1.18, -0.1], seg: 36, cast: false }); mi.rotation.x = Math.PI / 2 - 0.15; g.add(mi);
+    // makeup: a few compacts and a brush cup
+    [[0.25, 0xe8c9b8], [0.32, 0xd9a48f]].forEach(([x, c]) => g.add(cyl(0.035, 0.035, 0.015, c, { pos: [x, 0.776, 0.05], seg: 16 })));
+    g.add(cyl(0.03, 0.03, 0.1, 0xf4f1ea, { pos: [-0.28, 0.82, 0.05], seg: 12 }));
+    [-0.29, -0.27].forEach(x => g.add(cyl(0.004, 0.004, 0.16, 0x2a2420, { pos: [x, 0.92, 0.05], seg: 6 })));
   } else {
   // round mirror with a warm LED halo, on the wall
   const mz = -d / 2 + 0.01;
