@@ -126,7 +126,7 @@ function furnish(L, floor0, floor1, labels, lights) {
   put(floor0, F.tvWall(1.4), R.living.x0 + 0.16, lz + 0.1, Math.PI / 2);             // centred on the left wall, faces +x
   put(floor0, F.sofa(1.4, PAL.fabricBlue), R.living.x1 - 0.95, lz - 0.05, -Math.PI / 2); // long arm, faces -x toward TV (pulled forward)
   put(floor0, F.sofa(1.15, PAL.fabricBlue), 1.38, R.living.z1 - 0.4, Math.PI);           // return arm pushed back to the wall, meets the long arm at its rear corner
-  put(floor0, F.plant(1.5), R.living.x1 - 0.32, R.living.z1 - 0.4);                     // back corner beside the sofa, clear of the TV
+  put(floor0, F.plant(1.5), R.living.x0 + 0.35, R.living.z0 + 0.35);                     // front-left corner, clear of the TV and the stair approach
   // dining — round table (default); in "New Born Baby" the table is removed and the space
   // becomes a temporary sleeping area for mother + baby (husband uses the sofa as a sofa bed)
   let [dx, dz] = C(R.dining);
@@ -148,9 +148,10 @@ function furnish(L, floor0, floor1, labels, lights) {
   put(floor0, F.basin(), R.toilet.x0 + 0.45, R.toilet.z1 - 0.3, Math.PI);   // back wall, clear of the door
   // kitchen — counter along the right wall, shortened to leave a gap at its front end
   let [kx, kz] = C(R.kitchen);
-  put(floor0, F.kitchenLinear(1.4), R.kitchen.x1 - 0.34, R.kitchen.z1 - 0.8, Math.PI / 2);
+  // counter starts 0.45 m behind the under-stair storage door, fridge in the back corner
+  put(floor0, F.kitchenLinear(1.1), R.kitchen.x1 - 0.34, R.kitchen.z0 + 1.0, Math.PI / 2);
   // fridge fills that gap: corner against the right wall + the stair-side wall, in line with the counter
-  put(floor0, F.fridge(), R.kitchen.x1 - 0.35, R.kitchen.z0 + 0.42, -Math.PI / 2);
+  put(floor0, F.fridge(), R.kitchen.x1 - 0.35, R.kitchen.z1 - 0.43, -Math.PI / 2);
   // Phase 2: the kitchen now reaches into the extension → continue the counter along the right wall
   if (version === 'phase2' || version === 'phase3') put(floor0, F.kitchenLinear(1.1), R.kitchen.x1 - 0.34, R.kitchen.z1 + 0.7, Math.PI / 2);
   // carport + greenery

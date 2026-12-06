@@ -1,7 +1,7 @@
 // house.js — architectural shell, fully derived from a computed layout so the
 // model can be rebuilt live when dimensions change. Units = metres.
 import * as THREE from 'three';
-import { box, mat, spiralStair, PAL } from './furniture.js';
+import { box, mat, PAL } from './furniture.js';
 import { buildFacade, facadeMaterials, worldUV } from './facade.js';
 
 export const DEFAULTS = {
@@ -33,20 +33,23 @@ export function computeLayout(p = {}, version = 'default') {
   const masterZ1 = zF2 + 3.23;
   const HALL = 0.92;                    // connecting landing depth = stair landing width
   const bedZ0 = masterZ1 + HALL;
-  // a COMPACT spiral that fits the 0.92 m landing (≈0.92 m across), centred in the right strip
-  const sr1 = Math.min(0.42, HALL / 2 - 0.04);
-  const scx = splitX + (W - splitX) / 2;
-  const scz = (masterZ1 + bedZ0) / 2;
-  const SV = { x0: scx - sr1 - 0.05, x1: scx + sr1 + 0.05, z0: masterZ1, z1: bedZ0 };
+  // Stair (from the plan + the handover video): a steel winder stair with dark wood treads
+  // that wraps around ONE centre point in the 1.66 m strip behind the 0.98 m powder room.
+  // Start at the back-left (from the dining side), climb toward the front along the open
+  // left side, wind along the toilet wall, climb the right wall and arrive at the top onto the
+  // landing. ST = the stair box; (cx, cz) = the fan centre = the landing's front-right corner.
+  const TOIL = 0.98;
+  const stZ0 = zCar + TOIL;
+  const ST = { x0: splitX, x1: W, z0: stZ0, z1: bedZ0, cx: splitX + 0.76, cz: masterZ1 };
   const rooms = {
     living:  { x0: 0, x1: splitX, z0: zCar, z1: zCar + P.enclosed * 0.51 },
     dining:  { x0: 0, x1: splitX, z0: zCar + P.enclosed * 0.51, z1: zEnc },
-    toilet:  { x0: splitX, x1: W, z0: zCar, z1: zCar + 1.1 },
-    kitchen: { x0: splitX, x1: W, z0: SV.z1, z1: zEnc },
-    master:  { x0: 0, x1: W * 0.8, z0: zF2, z1: masterZ1 },
-    wc1:     { x0: W * 0.8, x1: W, z0: zF2, z1: masterZ1 },     // ensuite, full master depth
+    toilet:  { x0: splitX, x1: W, z0: zCar, z1: stZ0 },
+    kitchen: { x0: splitX, x1: W, z0: bedZ0, z1: zEnc },
+    master:  { x0: 0, x1: W * 0.8, z0: zF2, z1: masterZ1 },        // (its back-right corner is the stairwell)
+    wc1:     { x0: W * 0.8, x1: W, z0: zF2, z1: stZ0 },            // ensuite, ends at the stairwell
     wc2:     { x0: 0, x1: 1.5, z0: masterZ1, z1: bedZ0 },
-    hall:    { x0: 1.5, x1: W, z0: masterZ1, z1: bedZ0 },        // landing — stair arrives here
+    hall:    { x0: 1.5, x1: ST.cx, z0: masterZ1, z1: bedZ0 },      // landing — stair arrives at its right edge
   };
   if (ph3) {
     // full second storey: two equal bedrooms stacked on the LEFT, one big OPEN sharing/play
@@ -61,8 +64,7 @@ export function computeLayout(p = {}, version = 'default') {
     rooms.bed3 = { x0: W * 0.628, x1: W, z0: bedZ0, z1: f2Back };
   }
   return {
-    P, W, zCar, zEnc, zF2, zBL, zBR, splitX, FH, SV, f2Back,
-    spiral: { x: scx, z: scz, r1: sr1 },
+    P, W, zCar, zEnc, zF2, zBL, zBR, splitX, FH, ST, f2Back,
     center: { cx: W / 2, cz: zBL / 2 },
     rooms,
   };
@@ -137,10 +139,101 @@ function ceiling(group, x0, x1, z0, z1, y) {
   group.add(m);
 }
 
+/* ------------------------------------------------- winder stair (plan + video) */
+// Treads fan out from one centre point C (= the landing's front-right corner) and are clipped
+// by the stair box, so every tread is a polygon: C -> where its front ray meets the box -> any
+// box corners it wraps -> where its back ray meets the box. 11 treads + the landing = 12 risers
+// of 0.25 m (plan: "+0.25"). Open steel frame like the real stair (white square tube, dark
+// treads); the treads over the right side are closed underneath as a storage room with a
+// sliding door facing the kitchen.
+function buildWinderStair(group, L, FH) {
+  const S = L.ST, C = { x: S.cx, z: S.cz };
+  const R = { x0: S.x0, x1: S.x1 - T / 2, z0: S.z0 + T / 2, z1: S.z1 };
+  const N = 11, rise = FH / (N + 1), TH = 0.04;
+  const A0 = THREE.MathUtils.degToRad(125), A1 = THREE.MathUtils.degToRad(450), step = (A1 - A0) / N;
+  const steel = mat(0xf2f2f0, { rough: 0.45, metal: 0.3 });
+  const wood = mat(0x4a2c22, { rough: 0.55 });
+  const board = mat(0xeeece6, { rough: 0.9 });
+  const hit = a => {
+    const dx = Math.cos(a), dz = Math.sin(a); let t = Infinity;
+    if (dx > 1e-6) t = Math.min(t, (R.x1 - C.x) / dx); if (dx < -1e-6) t = Math.min(t, (R.x0 - C.x) / dx);
+    if (dz > 1e-6) t = Math.min(t, (R.z1 - C.z) / dz); if (dz < -1e-6) t = Math.min(t, (R.z0 - C.z) / dz);
+    return { x: C.x + dx * t, z: C.z + dz * t };
+  };
+  const corners = [[R.x0, R.z0], [R.x1, R.z0], [R.x1, R.z1], [R.x0, R.z1]].map(([x, z]) => ({ x, z, a: Math.atan2(z - C.z, x - C.x) }));
+  const outline = (a, b) => {           // boundary points from angle a to b (a < b, unwrapped)
+    const pts = [hit(a)];
+    const cs = [];
+    corners.forEach(c => { let ca = c.a; while (ca < a) ca += Math.PI * 2; if (ca < b) cs.push({ ...c, a: ca }); });
+    cs.sort((p, q) => p.a - q.a).forEach(c => pts.push({ x: c.x, z: c.z }));
+    pts.push(hit(b)); return pts;
+  };
+  const prism = (pts, y0, y1, m) => {   // vertical prism over a plan polygon (x, z)
+    const sh = new THREE.Shape(); sh.moveTo(pts[0].x, -pts[0].z); pts.slice(1).forEach(p => sh.lineTo(p.x, -p.z)); sh.closePath();
+    const me = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: y1 - y0, bevelEnabled: false }), m);
+    me.rotation.x = -Math.PI / 2; me.position.y = y0; me.castShadow = me.receiveShadow = true; group.add(me); return me;
+  };
+  const tube = (p, q, y, s = 0.04) => {  // horizontal steel tube between two plan points
+    const len = Math.hypot(q.x - p.x, q.z - p.z); if (len < 0.02) return;
+    const m = box(len, s, s, steel, { pos: [(p.x + q.x) / 2, y, (p.z + q.z) / 2] });
+    m.rotation.y = -Math.atan2(q.z - p.z, q.x - p.x); group.add(m);
+  };
+  const post = (p, y0, y1, s = 0.04) => { if (y1 - y0 > 0.01) group.add(box(s, y1 - y0, s, steel, { pos: [p.x, (y0 + y1) / 2, p.z] })); };
+
+  for (let k = 0; k < N; k++) {
+    const a = A0 + k * step, b = a + step, top = (k + 1) * rise;
+    const out = outline(a, b), poly = [C, ...out];
+    prism(poly, top - TH, top, wood);                                        // tread
+    tube(C, out[0], top - TH - 0.02);                                         // nosing frame
+    for (let i = 0; i < out.length - 1; i++) tube(out[i], out[i + 1], top - TH - 0.02);   // outer frame
+    post(out[0], k * rise, top - TH);                                         // zig-zag stringer post
+    // under-stair storage: close the treads over the right side down to the floor
+    if (a >= THREE.MathUtils.degToRad(270)) {
+      const blk = prism(poly, 0, top - TH - 0.045, board); blk.userData.collide = true;
+    }
+  }
+  post(C, 0, FH + 0.95, 0.06);                                                // centre newel
+
+  // sliding storage door on the back face (toward the kitchen) + top track
+  const dx0 = C.x + 0.15, dx1 = R.x1 - 0.08, dz = R.z1 + 0.025;
+  group.add(box(dx1 - dx0, 2.0, 0.03, mat(0xd9cdb8, { rough: 0.6 }), { pos: [(dx0 + dx1) / 2, 1.02, dz] }));
+  group.add(box(dx1 - dx0 + 0.1, 0.03, 0.05, mat(0x8c9096, { metal: 0.6, rough: 0.4 }), { pos: [(dx0 + dx1) / 2, 2.06, dz + 0.01] }));
+  group.add(box(0.025, 0.3, 0.03, mat(0x2b2d30, { metal: 0.5 }), { pos: [dx0 + 0.08, 1.05, dz + 0.03] }));   // pull
+
+  // handrails on the open edges: down the left side (to the living/dining) and along the back
+  // over the kitchen. Rail = 0.9 m above the tread at each frame post, with balusters.
+  const railAt = (pts) => {
+    for (let i = 0; i < pts.length; i++) {
+      post(pts[i], pts[i].y - 0.9, pts[i].y, 0.03);
+      if (i) {
+        const p = pts[i - 1], q = pts[i], len = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z);
+        const m = box(len, 0.045, 0.045, steel, { pos: [(p.x + q.x) / 2, (p.y + q.y) / 2, (p.z + q.z) / 2] });
+        const dir = new THREE.Vector3(q.x - p.x, q.y - p.y, q.z - p.z).normalize();
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir); group.add(m);
+      }
+    }
+  };
+  const edgePts = (onEdge) => {
+    const pts = [];
+    for (let k = 0; k < N; k++) {
+      const a = A0 + k * step, top = (k + 1) * rise;
+      outline(a, a + step).forEach(p => { if (onEdge(p)) pts.push({ x: p.x, z: p.z, y: top + 0.9 }); });
+    }
+    return pts;
+  };
+  const left = edgePts(p => Math.abs(p.x - R.x0) < 1e-3).sort((p, q) => q.z - p.z);
+  railAt(left);
+  const back = edgePts(p => Math.abs(p.z - R.z1) < 1e-3 && p.x > C.x + 0.05).sort((p, q) => q.x - p.x);
+  railAt([...back, { x: C.x + 0.06, z: R.z1, y: FH + 0.9 }]);
+  // Lantai 2 guard along the landing's front edge (well in front of it, over the first steps)
+  railAt([{ x: R.x0 + 0.05, z: C.z + 0.03, y: FH + 0.95 }, { x: C.x, z: C.z + 0.03, y: FH + 0.95 }]);
+  for (let x = R.x0 + 0.2; x < C.x - 0.05; x += 0.14) post({ x, z: C.z + 0.03 }, FH, FH + 0.95, 0.02);
+}
+
 export function buildHouse(textures = {}, L, version = 'default') {
   L = L || computeLayout();
   const TEX = textures;
-  const { W, zCar, zEnc, zF2, zBL, zBR, splitX, FH, SV, f2Back } = L;
+  const { W, zCar, zEnc, zF2, zBL, zBR, splitX, FH, ST, f2Back } = L;
   const X0 = 0, X1 = W;
   // Phase 2 breaks the rear wall and pushes the dining/kitchen ~1.5 m into the
   // backyard (open-plan). gfBack = the conditioned ground floor's new rear line.
@@ -196,19 +289,21 @@ export function buildHouse(textures = {}, L, version = 'default') {
     finishFloor(groups.grounds, X1 - 0.9, X1, zEnc + 2.5, zBR, 0.0, TEX.pebbles); // right planting bed
   }
   const f2m = mat(0xcaa46f, { rough: 0.85 });
+  // Lantai 2 floor = everything except the stairwell. The well is the stair box minus the
+  // landing's right part (x splitX..cx over the first steps), so it's built from 4 rectangles.
+  const f2Pieces = zBack => [
+    [X0, X1, zF2, ST.z0],                 // front band (master + KM/WC 1)
+    [X0, ST.x0, ST.z0, zBack],            // left of the stair
+    [ST.x0, ST.cx, ST.cz, ST.z1],         // landing over the first steps
+    [ST.x0, X1, ST.z1, zBack],            // behind the stair (bedrooms)
+  ];
   if (ph3) {
     // full L2 slab to the rear, but leave the glass-floor room (over the Taman) open in the slab
     const gr = L.rooms.glass, rz = gr.z0;
-    slab(groups.structure, X0, SV.x0, zF2, rz, FH, f2m);
-    slab(groups.structure, SV.x1, X1, zF2, rz, FH, f2m);
-    slab(groups.structure, SV.x0, SV.x1, zF2, SV.z0, FH, f2m);
-    slab(groups.structure, SV.x0, SV.x1, SV.z1, rz, FH, f2m);
+    f2Pieces(rz).forEach(([a, b, c, d]) => slab(groups.structure, a, b, c, d, FH, f2m));
     slab(groups.structure, X0, gr.x0, rz, f2Back, FH, f2m);           // left-of-glass back floor (gym + play, solid)
   } else {
-    slab(groups.structure, X0, SV.x0, zF2, f2Back, FH, f2m);
-    slab(groups.structure, SV.x1, X1, zF2, f2Back, FH, f2m);
-    slab(groups.structure, SV.x0, SV.x1, zF2, SV.z0, FH, f2m);
-    slab(groups.structure, SV.x0, SV.x1, SV.z1, f2Back, FH, f2m);
+    f2Pieces(f2Back).forEach(([a, b, c, d]) => slab(groups.structure, a, b, c, d, FH, f2m));
   }
   slab(groups.roof, X0, X1, zF2, f2Back, 2 * FH, mat(0xd6d2c8, { rough: 0.9 }));
 
@@ -219,22 +314,20 @@ export function buildHouse(textures = {}, L, version = 'default') {
   if (ph2) slab(groups.structure, X0, X1, f2Back, gfBack, FH, mat(0xcaa46f, { rough: 0.85 }));
   if (ph3) {
     const gr = L.rooms.glass, rz = gr.z0;
-    finishFloor(groups.structure, X0, SV.x0, zF2, rz, FH, TEX.wood);
-    finishFloor(groups.structure, SV.x1, X1, zF2, rz, FH, TEX.wood);
-    finishFloor(groups.structure, SV.x0, SV.x1, SV.z1, rz, FH, TEX.wood);
+    f2Pieces(rz).forEach(([a, b, c, d]) => finishFloor(groups.structure, a, b, c, d, FH, TEX.wood));
     finishFloor(groups.structure, X0, gr.x0, rz, f2Back, FH, TEX.wood);   // left-of-glass back floor
     // glass floor over the Taman — see-through to the garden, sealed so no one can fall
     groups.structure.add(box(gr.x1 - gr.x0 - 0.14, 0.04, gr.z1 - gr.z0 - 0.14, glassMat(),
       { pos: [(gr.x0 + gr.x1) / 2, FH - 0.02, (gr.z0 + gr.z1) / 2], cast: false, receive: false }));
   } else {
-    finishFloor(groups.structure, X0, SV.x0, zF2, f2Back, FH, TEX.wood);
-    finishFloor(groups.structure, SV.x1, X1, zF2, f2Back, FH, TEX.wood);
-    finishFloor(groups.structure, SV.x0, SV.x1, SV.z1, f2Back, FH, TEX.wood);
+    f2Pieces(f2Back).forEach(([a, b, c, d]) => finishFloor(groups.structure, a, b, c, d, FH, TEX.wood));
   }
   finishFloor(groups.structure, L.rooms.wc1.x0, X1, L.rooms.wc1.z0, L.rooms.wc1.z1, FH, TEX.tileBath);
   finishFloor(groups.structure, L.rooms.wc2.x0, L.rooms.wc2.x1, L.rooms.wc2.z0, L.rooms.wc2.z1, FH, TEX.tileBath);
   finishFloor(groups.grounds, X0, X1, 0, zCar, 0, TEX.carport || TEX.paving);   // grooved concrete carport
-  ceiling(groups.structure, X0, X1, zCar, gfBack, FH - 0.02);
+  // ground-floor ceiling, open over the stairwell
+  [[X0, X1, zCar, ST.z0], [X0, ST.x0, ST.z0, gfBack], [ST.x0, ST.cx, ST.cz, ST.z1], [ST.x0, X1, ST.z1, gfBack]]
+    .forEach(([a, b, c, d]) => ceiling(groups.structure, a, b, c, d, FH - 0.02));
   ceiling(groups.structure, X0, X1, zF2, f2Back, 2 * FH - 0.02);
 
   /* ===== GROUND walls ===== */
@@ -263,15 +356,14 @@ export function buildHouse(textures = {}, L, version = 'default') {
   wall(groups.wallsExt, 'z', X0, zCar, gfBack, 0, FH, [], extMat);
   wall(groups.wallsExt, 'z', X1, zCar, gfBack, 0, FH, [], extMat);
   // partitions —
-  // entry → door on the right into the powder/toilet room (door in the living|toilet partition).
-  // Behind the toilet the partition stops, so the staircase is reached openly from the left (no door).
+  // powder room (0.98 m deep, plan): door in the living|toilet partition at its back end,
+  // next to the foot of the stair. Behind it the stair is open to the living/dining on its
+  // left side; the old wall between stair and kitchen is gone (the under-stair storage closes it).
   wall(groups.structure, 'z', splitX, zCar, L.rooms.toilet.z1, 0, FH, [
-    { from: zCar + 0.28, to: zCar + 0.88, sill: 0, head: 2.05, kind: 'door' },
+    { from: zCar + 0.3, to: zCar + 0.9, sill: 0, head: 2.05, kind: 'door' },
   ], intMat);
-  // toilet back wall (solid) — encloses the powder room from the stair
+  // toilet back wall (solid) — the stair winds along its far side
   wall(groups.structure, 'x', L.rooms.toilet.z1, splitX, X1, 0, FH, [], intMat);
-  // wall separating the staircase (with the fridge niche) from the kitchen
-  wall(groups.structure, 'x', L.rooms.kitchen.z0, splitX, X1, 0, FH, [], intMat);
 
   /* ===== FLOOR 2 walls ===== */
   const y2 = FH;
@@ -292,12 +384,15 @@ export function buildHouse(textures = {}, L, version = 'default') {
   // (bed2.z0 differs in Phase 3, where bed2 is the rear bedroom — using it ran the KM/WC 2
   // wall back through the child bedroom).
   const mb = L.rooms.master, w2 = L.rooms.wc2, b3 = L.rooms.bed3, mZ = mb.z1, bZ = L.rooms.bed3.z0;
-  // master ↔ ensuite (KM/WC 1)
-  wall(groups.structure, 'z', mb.x1, zF2, mZ, y2, FH, [
+  // master ↔ ensuite (KM/WC 1); the ensuite stops at the stairwell (plan: 2.18 m deep)
+  wall(groups.structure, 'z', mb.x1, zF2, ST.z0, y2, FH, [
     { from: zF2 + 0.7, to: zF2 + 1.3, sill: 0, head: 2.05, kind: 'door' },
   ], intMat);
-  // front-band rear wall (master / wc1  ↔  hall / wc2) — door from the landing into the master
-  wall(groups.structure, 'x', mZ, X0, X1, y2, FH, [
+  // master / KM-WC 1  ↔  stairwell: across the front of the well, then down its left side
+  wall(groups.structure, 'x', ST.z0, ST.x0, X1, y2, FH, [], intMat);
+  wall(groups.structure, 'z', ST.x0, ST.z0, mZ, y2, FH, [], intMat);
+  // master rear wall to the landing (left of the well) — door from the landing into the master
+  wall(groups.structure, 'x', mZ, X0, ST.x0, y2, FH, [
     { from: 2.0, to: 2.7, sill: 0, head: 2.1, kind: 'door' },
   ], intMat);
   // KM/WC 2 ↔ landing (wall span is only the 0.92 m landing depth — keep the door inside it)
@@ -327,15 +422,8 @@ export function buildHouse(textures = {}, L, version = 'default') {
     wall(groups.structure, 'z', b3.x0, bZ, f2Back, y2, FH, [], intMat);
   }
 
-  /* ===== spiral stair ===== */
-  // compact spiral: more sweep/steps to climb within the tight 0.92 m landing
-  const stair = spiralStair({ r0: 0.1, r1: L.spiral.r1, rise: FH, steps: 18, a0: -Math.PI / 2, sweep: Math.PI * 2.2 });
-  stair.position.set(L.spiral.x, 0, L.spiral.z);
-  groups.structure.add(stair);
-  // stairwell guard rails around the three open edges (front edge is the master rear wall)
-  groups.structure.add(box(T, 1.0, SV.z1 - SV.z0, mat(PAL.wallWhite), { pos: [SV.x0, FH + 0.5, (SV.z0 + SV.z1) / 2] }));
-  groups.structure.add(box(T, 1.0, SV.z1 - SV.z0, mat(PAL.wallWhite), { pos: [SV.x1, FH + 0.5, (SV.z0 + SV.z1) / 2] }));
-  groups.structure.add(box(SV.x1 - SV.x0, 1.0, T, mat(PAL.wallWhite), { pos: [(SV.x0 + SV.x1) / 2, FH + 0.5, SV.z1] }));
+  /* ===== winder stair (steel frame + dark wood treads) + under-stair storage ===== */
+  buildWinderStair(groups.structure, L, FH);
 
   /* ===== boundary / garden walls ===== */
   // backyard walls: plain white paint, as built (photo); warm plaster in the older versions
