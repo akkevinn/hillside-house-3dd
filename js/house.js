@@ -462,12 +462,12 @@ export function buildHouse(textures = {}, L, version = 'default') {
   if (yardRoof) {
     // The yard roof has THREE bands, front to back:
     //  1. solid concrete roof from the rear of Lantai 2 (top flush with the Lantai 2 floor),
-    //  2. a 40 cm SKYLIGHT band (clear polycarbonate on a black aluminium frame): sun through,
+    //  2. a 60 cm SKYLIGHT band (clear polycarbonate on a black aluminium frame): sun through,
     //     rain out — the jemuran rolls under it when nobody is home,
-    //  3. the last 40 cm along the slanted back wall: an open VOID (sun, air AND rain), closed
+    //  3. the last 60 cm along the slanted back wall: an open VOID (sun, air AND rain), closed
     //     only by a security grille — the jemuran's spot when someone is home.
     // Lives in `structure` (not `roof`) so it shows in the default dollhouse view.
-    const VOID = 0.4, SKY = 0.4, GAP = VOID + SKY;
+    const VOID = 0.6, SKY = 0.6, GAP = VOID + SKY;
     const sh = new THREE.Shape();
     sh.moveTo(X0, -f2Back); sh.lineTo(X1, -f2Back); sh.lineTo(X1, -(zBR - GAP)); sh.lineTo(X0, -(zBL - GAP)); sh.closePath();
     const rs = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: SLAB, bevelEnabled: false }), mat(0xd6d2c8, { rough: 0.9 }));
