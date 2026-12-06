@@ -1127,12 +1127,17 @@ export function workDesk(len = 1.4) {
 
 // Wall-mounted 50" TV (1.11 x 0.64 m) with a floating oak shelf under it. Back at -z (on the
 // wall), screen faces +z. `y` = TV centre height.
-export function wallTV(w = 1.11, y = 1.25) {
-  const g = G(), o = mat(OAK, { rough: 0.55 });
-  g.add(box(w, w * 0.575, 0.03, mat(0x0d0e10, { rough: 0.3 }), { pos: [0, y, 0.025] }));
-  g.add(box(w - 0.02, w * 0.575 - 0.02, 0.004, mat(0x141a20, { emissive: 0x1d2c38, emissiveIntensity: 0.35, rough: 0.15 }), { pos: [0, y, 0.042] }));
-  g.add(box(w, 0.04, 0.28, o, { pos: [0, 0.6, 0.14] }));                                    // floating shelf
-  g.add(box(0.26, 0.05, 0.18, 0x1d1f22, { pos: [-0.3, 0.645, 0.13] }));                     // set-top box
-  g.add(cyl(0.05, 0.04, 0.14, 0xe9e4da, { pos: [0.35, 0.69, 0.14], seg: 14, rough: 0.4 }));  // ceramic vase
+export function wallTV(w = 1.11, y = 1.25, { shelf = true, tilt = 0 } = {}) {
+  const g = G(), o = mat(OAK, { rough: 0.55 }), blk = mat(0x1d1f22, { metal: 0.5, rough: 0.45 });
+  // TV on a (tilt) wall bracket: `tilt` radians angles the screen down toward the viewer
+  const tv = G(box(w, w * 0.575, 0.03, mat(0x0d0e10, { rough: 0.3 }), { pos: [0, 0, 0] }),
+    box(w - 0.02, w * 0.575 - 0.02, 0.004, mat(0x141a20, { emissive: 0x1d2c38, emissiveIntensity: 0.35, rough: 0.15 }), { pos: [0, 0, 0.017] }));
+  tv.position.set(0, y, 0.07); tv.rotation.x = tilt; g.add(tv);
+  g.add(box(0.3, 0.2, 0.06, blk, { pos: [0, y, 0.03] }));                                     // bracket
+  if (shelf) {
+    g.add(box(w, 0.04, 0.28, o, { pos: [0, 0.6, 0.14] }));                                  // floating shelf
+    g.add(box(0.26, 0.05, 0.18, 0x1d1f22, { pos: [-0.3, 0.645, 0.13] }));                   // set-top box
+    g.add(cyl(0.05, 0.04, 0.14, 0xe9e4da, { pos: [0.35, 0.69, 0.14], seg: 14, rough: 0.4 }));
+  }
   return g;
 }
