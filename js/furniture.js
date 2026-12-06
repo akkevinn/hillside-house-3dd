@@ -925,7 +925,7 @@ export function kingBed() {
 // Storage cabinet behind the bed (doubles as the headboard): oak body, upholstered sand panel
 // where the bed rests, rattan doors at both ends, a deep top to put things on, a charging strip
 // (sockets + USB) along the top, two small lamps on top and a print on the wall above.
-export function headboardCabinet(len = 2.4, h = 1.05) {
+export function headboardCabinet(len = 2.4, h = 1.05, { lamps = true, canvas = false } = {}) {
   const g = G(), d = 0.3, o = mat(OAK, { rough: 0.55 }), rt = mat(RATTAN, { rough: 0.95 });
   g.add(box(len, h - 0.04, d, o, { pos: [0, (h - 0.04) / 2, 0] }));
   g.add(box(len + 0.04, 0.04, d + 0.04, o, { pos: [0, h - 0.02, 0.02] }));            // top
@@ -936,10 +936,21 @@ export function headboardCabinet(len = 2.4, h = 1.05) {
   [-1, 1].forEach(s => {
     g.add(box(0.16, 0.012, 0.07, 0xf4f1ea, { pos: [s * 0.75, h + 0.006, -0.08] }));
     g.add(box(0.07, 0.008, 0.14, 0x15161a, { pos: [s * 0.55, h + 0.004, 0.02], rough: 0.3 }));     // phone
-    g.add(cyl(0.035, 0.05, 0.24, 0xe9e4da, { pos: [s * (len / 2 - 0.18), h + 0.12, -0.02], seg: 14, rough: 0.4 }));   // ceramic lamp
-    g.add(cyl(0.09, 0.12, 0.13, mat(0xf2e8d2, { emissive: 0xffd9a0, emissiveIntensity: 0.45 }), { pos: [s * (len / 2 - 0.18), h + 0.3, -0.02], seg: 18 }));
+    if (lamps) {
+      g.add(cyl(0.035, 0.05, 0.24, 0xe9e4da, { pos: [s * (len / 2 - 0.18), h + 0.12, -0.02], seg: 14, rough: 0.4 }));   // ceramic lamp
+      g.add(cyl(0.09, 0.12, 0.13, mat(0xf2e8d2, { emissive: 0xffd9a0, emissiveIntensity: 0.45 }), { pos: [s * (len / 2 - 0.18), h + 0.3, -0.02], seg: 18 }));
+    } else g.add(box(0.14, 0.06, 0.1, 0xe9e4da, { pos: [s * (len / 2 - 0.2), h + 0.03, -0.03], rough: 0.4 }));   // small ceramic dish
   });
   g.add(box(0.12, 0.04, 0.16, 0xb5653f, { pos: [-0.25, h + 0.02, 0] }));               // a few books lying flat
+  if (canvas) {
+    // large abstract canvas (like the inspiration bedroom): black frame, warm earthy blocks
+    const cy = h + 0.85, cz = -d / 2 + 0.02;
+    g.add(box(1.0, 0.9, 0.04, BLACK, { pos: [0, cy, cz] }));
+    g.add(box(0.94, 0.84, 0.01, 0xece6da, { pos: [0, cy, cz + 0.022] }));
+    [[-0.22, 0.12, 0.3, 0.26, 0x3b3c3e], [0.08, -0.1, 0.36, 0.2, 0xb5653f], [0.25, 0.18, 0.2, 0.3, 0xc9b79c], [-0.12, -0.25, 0.42, 0.08, 0x8a5a36]]
+      .forEach(([x, y, w, hh, c]) => g.add(box(w, hh, 0.005, c, { pos: [x, cy + y, cz + 0.03] })));
+    return g;
+  }
   // wide framed print on the wall above
   g.add(box(1.2, 0.6, 0.03, BLACK, { pos: [0, h + 0.65, -d / 2 + 0.015] }));
   g.add(box(1.14, 0.54, 0.01, 0xeeeadf, { pos: [0, h + 0.65, -d / 2 + 0.035] }));
@@ -1062,7 +1073,7 @@ export function oakWardrobe(w = 1.2, h = 2.6, doors = 0, { sliding = false } = {
 
 // Display cabinet (not a full library): closed rattan-door base, open oak shelves above for
 // framed photos, ceramics, a woven basket and only a few books.
-export function displayShelf(w = 1.8, h = 2.1) {
+export function displayShelf(w = 1.8, h = 2.1, { led = false } = {}) {
   const g = G(), d = 0.3, o = mat(OAK, { rough: 0.55 }), rt = mat(RATTAN, { rough: 0.95 });
   const cab = 0.75;
   g.add(box(w, cab, d, o, { pos: [0, cab / 2, 0] }));
@@ -1073,6 +1084,7 @@ export function displayShelf(w = 1.8, h = 2.1) {
   for (let c = 1; c < cols; c++) g.add(box(0.025, h - cab, d - 0.02, o, { pos: [-w / 2 + c * cw, cab + (h - cab) / 2, -0.01] }));
   const ys = [cab + 0.03, cab + 0.47, cab + 0.9, h - 0.03];
   ys.slice(1).forEach(y => g.add(box(w, 0.03, d - 0.02, o, { pos: [0, y, -0.01] })));
+  if (led) ys.slice(1).forEach(y => g.add(box(w - 0.06, 0.006, 0.015, mat(0xffffff, { emissive: 0xffc98a, emissiveIntensity: 1.2 }), { pos: [0, y - 0.018, d / 2 - 0.04], cast: false })));
   const frame = (x, y, ww, hh, fc, pc) => {
     const f = G(box(ww, hh, 0.02, fc, { pos: [0, hh / 2, 0] }), box(ww - 0.04, hh - 0.04, 0.005, pc, { pos: [0, hh / 2, 0.012] }));
     f.position.set(x, y, -0.02); f.rotation.x = -0.1; g.add(f);
@@ -1139,5 +1151,60 @@ export function wallTV(w = 1.11, y = 1.25, { shelf = true, tilt = 0 } = {}) {
     g.add(box(0.26, 0.05, 0.18, 0x1d1f22, { pos: [-0.3, 0.645, 0.13] }));                   // set-top box
     g.add(cyl(0.05, 0.04, 0.14, 0xe9e4da, { pos: [0.35, 0.69, 0.14], seg: 14, rough: 0.4 }));
   }
+  return g;
+}
+
+/* ===================== lighting + styling (inspiration: warm layered LED, 3000K) ===================== */
+const LED = () => mat(0xffffff, { emissive: 0xffc98a, emissiveIntensity: 1.4 });
+
+// Cove-light bulkhead for ONE wall: a lowered gypsum band `w` deep along the wall, its top 8 cm
+// under the ceiling, with a warm LED strip on top of the inner edge washing the ceiling (+ a soft
+// warm glow band on the ceiling). Origin on the floor at the wall; band runs along x, wall at -z.
+export function coveBand(len, ceilY = 3.0, w = 0.3) {
+  const g = G(), gyp = mat(0xf6f4ef, { rough: 0.95 });
+  const y0 = ceilY - 0.2;                                                        // bulkhead underside
+  g.add(box(len, 0.12, w, gyp, { pos: [0, y0 + 0.06, w / 2] }));
+  g.add(box(len, 0.06, 0.02, gyp, { pos: [0, y0 + 0.15, w - 0.01] }));                // upturned lip
+  g.add(box(len - 0.04, 0.01, 0.015, LED(), { pos: [0, y0 + 0.125, w - 0.035], cast: false }));
+  const glow = box(len, 0.004, 0.45, mat(0xfff0da, { emissive: 0xffcf96, emissiveIntensity: 0.55, opacity: 0.55 }), { pos: [0, ceilY - 0.004, w + 0.1], cast: false, receive: false });
+  g.add(glow);
+  // two small recessed spots in the band (accent on the wall below)
+  [-len / 4, len / 4].forEach(x => g.add(cyl(0.035, 0.035, 0.01, mat(0xffffff, { emissive: 0xffe2b5, emissiveIntensity: 1 }), { pos: [x, y0 - 0.004, w / 2], seg: 16, cast: false })));
+  return g;
+}
+
+// Wall sconce: black back plate + arm, opal glass globe glowing warm. Wall at -z.
+export function wallSconce() {
+  const g = G(), blk = mat(BLACK, { metal: 0.5, rough: 0.45 });
+  const plate = cyl(0.045, 0.045, 0.015, blk, { pos: [0, 0, 0.008], seg: 18 }); plate.rotation.x = Math.PI / 2; g.add(plate);
+  g.add(box(0.015, 0.015, 0.14, blk, { pos: [0, 0, 0.07] }));
+  const globe = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 14), mat(0xfff6e6, { emissive: 0xffcf96, emissiveIntensity: 0.9, rough: 0.5 }));
+  globe.position.set(0, 0.02, 0.16); g.add(globe);
+  return g;
+}
+
+// Floating oak shelf with a warm LED strip underneath + a few objects. Wall at -z.
+export function ledShelf(len = 1.2, y = 1.6) {
+  const g = G(), o = mat(OAK, { rough: 0.55 }), d = 0.24;
+  g.add(box(len, 0.035, d, o, { pos: [0, y, d / 2] }));
+  g.add(box(len - 0.06, 0.006, 0.015, LED(), { pos: [0, y - 0.021, d - 0.03], cast: false }));
+  let x = -len / 2 + 0.06;
+  [[0.035, 0.24, 0x3b3c3e], [0.03, 0.22, 0xe9e2d4], [0.04, 0.25, 0xb5653f], [0.03, 0.2, 0x7c8a6a], [0.035, 0.23, 0xc9b79c]].forEach(([bw, bh, c]) => {
+    g.add(box(bw, bh, 0.18, c, { pos: [x + bw / 2, y + 0.018 + bh / 2, 0.11], cast: false })); x += bw + 0.004;
+  });
+  g.add(box(0.22, 0.14, 0.18, RATTAN, { pos: [0.1, y + 0.09, 0.11], rough: 0.95 }));        // rattan box
+  g.add(cyl(0.05, 0.06, 0.16, 0xe9e4da, { pos: [len / 2 - 0.12, y + 0.1, 0.12], seg: 16, rough: 0.4 }));
+  return g;
+}
+
+// Wooden venetian blind (inspiration: study window), slats half open. Covers w x h, window
+// plane at -z, top of the blind at `top`.
+export function woodBlinds(w = 1.3, h = 1.4, top = 2.3) {
+  const g = G(), wood = mat(0x8a5a36, { rough: 0.7 });
+  g.add(box(w + 0.06, 0.06, 0.07, wood, { pos: [0, top - 0.03, 0.05] }));                 // head rail
+  for (let y = top - 0.1; y > top - h; y -= 0.05) {
+    const sl = box(w, 0.004, 0.05, wood, { pos: [0, y, 0.05], cast: true }); sl.rotation.x = 0.55; g.add(sl);
+  }
+  [-w / 3, w / 3].forEach(x => g.add(box(0.008, h, 0.004, 0xd9c7a8, { pos: [x, top - h / 2, 0.075], cast: false })));  // ladder tapes
   return g;
 }

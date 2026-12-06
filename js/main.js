@@ -274,7 +274,17 @@ function furnish(L, floor0, floor1, labels, lights) {
     const M = R.master, face = 0.065;
     const bz = M.z0 + face + 0.05 + 0.95;                          // bed (frame 1.9 wide) 5 cm off the front wall
     put(floor1, F.rug(2.3, 2.3, 0xcdb89a), 1.75, bz + 0.15, 0, FH);
-    put(floor1, F.headboardCabinet(2.0), M.x0 + face + 0.15, bz, Math.PI / 2, FH);
+    put(floor1, F.headboardCabinet(2.0, 1.05, { lamps: false, canvas: true }), M.x0 + face + 0.15, bz, Math.PI / 2, FH);
+    // lighting (inspiration: warm layered LED): two opal wall sconces either side of the canvas,
+    // a cove-light bulkhead round the whole room, warm accent spots
+    [-0.8, 0.8].forEach(dzs => { put(floor1, F.wallSconce(), M.x0 + face, bz + dzs, Math.PI / 2, FH + 1.45); lampAt(floor1, M.x0 + face + 0.25, FH + 1.5, bz + dzs, 0xffcf96, 3); });
+    const mx0 = M.x0 + face, mx1 = M.x1 - face, mz0 = M.z0 + face, mz1 = M.z1 - face, nx = L.ST.x0 - face, nz = L.ST.z0 - face;
+    // (no band on the rear wall: the wardrobe runs to the ceiling there; L2 ceiling = FH - 0.23)
+    const cY = FH - 0.23;
+    put(floor1, F.coveBand(mx1 - mx0, cY), (mx0 + mx1) / 2, mz0, 0, FH);                     // front wall
+    put(floor1, F.coveBand(mz1 - mz0 - 0.6, cY), mx0, (mz0 + mz1 - 0.6) / 2, Math.PI / 2, FH);   // left wall, stops at the wardrobe
+    put(floor1, F.coveBand(nz - mz0, cY), mx1, (mz0 + nz) / 2, -Math.PI / 2, FH);            // right wall (to the stairwell)
+    [[0.6, 3.4], [0.6, 5.0], [3.3, 3.4], [3.3, 4.8]].forEach(([x, z]) => lampAt(floor1, x, FH + 2.5, z, 0xffcf96, 3.5));
     put(floor1, F.kingBed(), M.x0 + face + 0.3 + 0.01 + 1.05, bz, Math.PI / 2, FH);
     const WH = FH - 0.24;                                          // wardrobe up to the ceiling
     const dA = 2.0 - 0.07, dB = 2.7 + 0.07, sx = L.ST.x0 - face;
@@ -352,7 +362,18 @@ function furnish(L, floor0, floor1, labels, lights) {
     put(floor1, F.pcTower(), b3.x1 - f3 - 0.3, dz + 0.5, Math.PI / 2, FH);
     put(floor1, F.rug(1.2, 1.4, 0xcdb89a), b3.x1 - f3 - 0.75, dz, 0, FH);
     const lx0 = 3.68 + 0.07, lx1 = b3.x1 - f3;
-    put(floor1, F.displayShelf(lx1 - lx0, 1.9), (lx0 + lx1) / 2, b3.z0 + f3 + 0.15, 0, FH);
+    put(floor1, F.displayShelf(lx1 - lx0, 1.9, { led: true }), (lx0 + lx1) / 2, b3.z0 + f3 + 0.15, 0, FH);
+    // lighting + styling (inspiration study): LED-lit floating shelf above the desk, wooden
+    // blinds on the rear window, cove-light bulkhead round the room
+    put(floor1, F.ledShelf(1.2, 1.55), b3.x1 - f3, dz, -Math.PI / 2, FH);
+    put(floor1, F.woodBlinds(1.3, 1.4, 2.3), (L.W - 1.7 + L.W - 0.4) / 2, b3.z1 - f3, Math.PI, FH);
+    const kx0 = b3.x0 + f3, kx1 = b3.x1 - f3, kz0 = b3.z0 + f3, kz1 = b3.z1 - f3;
+    put(floor1, F.coveBand(kx1 - kx0, FH - 0.23, 0.25), (kx0 + kx1) / 2, kz0, 0, FH);
+    put(floor1, F.coveBand(kx1 - kx0, FH - 0.23, 0.25), (kx0 + kx1) / 2, kz1, Math.PI, FH);
+    put(floor1, F.coveBand(kz1 - kz0, FH - 0.23, 0.25), kx0, (kz0 + kz1) / 2, Math.PI / 2, FH);
+    put(floor1, F.coveBand(kz1 - kz0, FH - 0.23, 0.25), kx1, (kz0 + kz1) / 2, -Math.PI / 2, FH);
+    put(floor1, F.ceilingLight(FH - 0.235), (kx0 + kx1) / 2, (kz0 + kz1) / 2, 0, FH);
+    [[kx0 + 0.4, kz0 + 0.6], [kx1 - 0.4, kz1 - 0.8]].forEach(([x, z]) => lampAt(floor1, x, FH + 2.5, z, 0xffcf96, 3));
   }
 
   /* pendants + lamps */
@@ -364,8 +385,8 @@ function furnish(L, floor0, floor1, labels, lights) {
       .forEach(([x, z]) => put(floor0, F.ceilingLight(FH - 0.225), x, z));
   }
   const f1Pend = version === 'phase3' ? [[1.8, R.master.z0 + 1.1]] : [];
-  if (version !== 'phase3') [[1.75, mz], [3.2, R.master.z0 + 0.7]].forEach(([x, z]) => put(floor1, F.ceilingLight(FH - 0.01), x, z, 0, FH));   // master downlights
-  [...f1Pend, [b2x, b2z], [b3x, b3z], [hx, hz]].forEach(([x, z]) => put(floor1, F.pendant(0.5), x, z, 0, 2 * FH - 0.06));
+  if (version !== 'phase3') [[1.75, mz], [3.2, R.master.z0 + 0.7]].forEach(([x, z]) => put(floor1, F.ceilingLight(FH - 0.235), x, z, 0, FH));   // master downlights
+  [...f1Pend, [b2x, b2z], ...(version === 'default' ? [] : [[b3x, b3z]]), [hx, hz]].forEach(([x, z]) => put(floor1, F.pendant(0.5), x, z, 0, 2 * FH - 0.06));   // Ruang Kerja (default) uses a flush light + cove instead
   lampAt(floor0, lx, 2.5, lz); lampAt(floor0, dx, 2.5, dz); lampAt(floor0, kx, 2.5, kz);
   lampAt(floor1, mx, FH + 2.4, R.master.z0 + 1.2); lampAt(floor1, b2x, FH + 2.4, b2z); lampAt(floor1, b3x, FH + 2.4, b3z);
   lampAt(floor1, hx, FH + 2.4, hz);
