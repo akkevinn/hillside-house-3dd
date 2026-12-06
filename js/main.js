@@ -251,8 +251,6 @@ function furnish(L, floor0, floor1, labels, lights) {
     put(floor0, F.laundryBasket(0xc29a6a), yi - 0.24, zW + 1.85, 0.4);
     // dining, as in the render: table end against the wall under the window, two chairs per side
     put(floor0, F.sideDiningSet(1.1, 0.8), 2.6, zW + 0.05 + 0.55, 0);
-    // slim steel storage rack on the other side wall, past the door swing
-    put(floor0, F.steelRack(0.9, 1.8, 0.4), 0.065 + 0.21, zW + 1.6, Math.PI / 2);
     // jemuran: long, slim stainless drying rack on castors, parallel to the slanted back wall.
     // Home: under the 60 cm open VOID by the back wall (shown). Away: rolled 60 cm forward under
     // the 60 cm SKYLIGHT band (sun, no rain). Lines 18 cm apart, so they sit inside one band.
@@ -261,11 +259,12 @@ function furnish(L, floor0, floor1, labels, lights) {
     // the two snake plants stand in the same void (sun + rain), beside the jemuran's left end
     // (the right end keeps the floor drain clear)
     const stripZ = x => L.zBL + (L.zBR - L.zBL) * x / W_ - 0.065 - 0.3;
-    // GUDANG (storage room), 1.5 x 1.5 m inside, in the back corner on the steel-rack side,
-    // fully under the SOLID roof (its back wall stops just before the skylight band, so the
-    // jemuran strip behind it stays open). Door faces the house.
-    const gBack = L.zBL + (L.zBR - L.zBL) * 1.6 / W_ - 1.2 - 0.03;   // roof-band edge at x≈1.6
-    put(floor0, F.gudang(1.5, 1.5, FH - 0.22), 0.065, gBack - 0.08 - 1.5);
+    // STORAGE WALL instead of a gudang room (user's call): full-height built-in cabinets, 3 m
+    // long x 60 cm deep, on the side wall away from the laundry. It starts ~1 m back from the
+    // house so the backyard door (x 0.7-1.6) swings and opens onto clear floor, and ends just
+    // before the skylight band, fully under the solid roof.
+    const sEnd = L.zBL + (L.zBR - L.zBL) * 0.7 / W_ - 1.2 - 0.08, sLen = 3.0;
+    put(floor0, F.storageWall(sLen, FH - 0.22 - 0.1 - 0.02, 0.6), 0.065 + 0.3, sEnd - sLen / 2, Math.PI / 2);
     put(floor0, F.snakePlant(0.85), 0.3, stripZ(0.3));
     put(floor0, F.snakePlant(0.7), 0.62, stripZ(0.62));
     // two round LED ceiling lights under the yard roof

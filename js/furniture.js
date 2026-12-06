@@ -1266,3 +1266,22 @@ export function gudang(w = 1.5, d = 1.5, h = 2.78) {
   g.add(cyl(0.14, 0.12, 0.28, 0x4a6075, { pos: [0.9, 0.24, 0.85], seg: 16 }));
   return g;
 }
+
+// Backyard STORAGE WALL (instead of a gudang room): built-in full-height cabinets against a wall,
+// on a 10 cm concrete plinth. Weatherproof light-oak-look ACP doors in two rows (short top
+// doors for long-term stuff, tall doors below), slim black bar handles. Back at -z, opens to +z.
+export function storageWall(len = 3.0, h = 2.5, d = 0.6) {
+  const g = G(), acp = mat(0xcaa676, { rough: 0.6 }), body = mat(0xe9e6df, { rough: 0.8 }), blk = mat(BLACK, { metal: 0.5, rough: 0.45 });
+  g.add(box(len + 0.04, 0.1, d + 0.04, mat(0xb9b6ae, { rough: 0.9 }), { pos: [0, 0.05, 0] }));     // concrete plinth
+  const carcass = box(len, h, d, body, { pos: [0, 0.1 + h / 2, 0] }); carcass.userData.collide = true; g.add(carcass);
+  const n = Math.max(2, Math.round(len / 0.5)), dw = len / n, split = 0.1 + h - 0.55;   // top row 55 cm
+  for (let i = 0; i < n; i++) {
+    const x = -len / 2 + (i + 0.5) * dw;
+    g.add(box(dw - 0.008, split - 0.12, 0.02, acp, { pos: [x, 0.11 + (split - 0.12) / 2, d / 2 + 0.01] }));          // tall door
+    g.add(box(dw - 0.008, 0.53, 0.02, acp, { pos: [x, split + 0.275, d / 2 + 0.01] }));                                // top door
+    const hx = x + (i % 2 ? -1 : 1) * (dw / 2 - 0.05);
+    g.add(box(0.014, 0.4, 0.02, blk, { pos: [hx, 1.05, d / 2 + 0.035] }));
+    g.add(box(0.014, 0.2, 0.02, blk, { pos: [hx, split + 0.12, d / 2 + 0.035] }));
+  }
+  return g;
+}
