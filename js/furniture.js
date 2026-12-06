@@ -1029,11 +1029,27 @@ export function vanity(w = 0.9, { tableMirror = false, stoolZ = 0.42 } = {}) {
 
 // Big oak wardrobe, 60 cm deep, flush oak doors with woven rattan cane inserts and slim black
 // bar handles; a plinth and a shadow-gap top. `doors` defaults to one per ~45 cm.
-export function oakWardrobe(w = 1.2, h = 2.6, doors = 0) {
+export function oakWardrobe(w = 1.2, h = 2.6, doors = 0, { sliding = false } = {}) {
   const g = G(), d = 0.6, o = mat(OAK, { rough: 0.55 }), rt = mat(RATTAN, { rough: 0.95 }), blk = mat(BLACK, { metal: 0.5, rough: 0.45 });
   g.add(box(w, h - 0.08, d, o, { pos: [0, 0.08 + (h - 0.08) / 2, 0] }));
   g.add(box(w - 0.04, 0.08, d - 0.05, BLACK, { pos: [0, 0.04, -0.02] }));               // recessed plinth
   const n = doors || Math.max(1, Math.round(w / 0.45)), dw = w / n;
+  if (sliding) {
+    // SLIDING doors on a two-lane black aluminium track (top + bottom): panels alternate
+    // between the front and back lane and overlap 3 cm, recessed black finger pulls, so no
+    // door ever swings into the room.
+    const sn = Math.max(2, n), sw = w / sn;
+    g.add(box(w, 0.04, 0.07, blk, { pos: [0, h - 0.02, d / 2 + 0.035] }));
+    g.add(box(w, 0.02, 0.07, blk, { pos: [0, 0.09, d / 2 + 0.035] }));
+    for (let i = 0; i < sn; i++) {
+      const x = -w / 2 + (i + 0.5) * sw, lane = i % 2 ? 0.055 : 0.02, pw = sw + (i > 0 && i < sn - 1 ? 0.03 : 0.015);
+      g.add(box(pw, h - 0.14, 0.02, o, { pos: [x, 0.1 + (h - 0.14) / 2, d / 2 + lane] }));
+      g.add(box(pw - 0.1, h * 0.42, 0.006, rt, { pos: [x, 0.1 + h * 0.62, d / 2 + lane + 0.012] }));
+      const px = x + (i < sn / 2 ? 1 : -1) * (pw / 2 - 0.04);
+      g.add(box(0.025, 0.4, 0.008, blk, { pos: [px, 1.05, d / 2 + lane + 0.012] }));   // finger pull
+    }
+    return g;
+  }
   for (let i = 0; i < n; i++) {
     const x = -w / 2 + (i + 0.5) * dw;
     g.add(box(dw - 0.006, h - 0.1, 0.02, o, { pos: [x, 0.09 + (h - 0.1) / 2, d / 2 + 0.01] }));
@@ -1076,5 +1092,35 @@ export function displayShelf(w = 1.8, h = 2.1) {
       else { frame(cx - 0.05, y, 0.3, 0.22, OAK, 0xa9b7c2); frame(cx + 0.17, y, 0.16, 0.2, BLACK, 0xc9a48a); }
     });
   }
+  return g;
+}
+
+// Work station desk: oak top on a slim black steel frame, 27" monitor on an arm, open laptop on
+// a stand, keyboard, mouse, desk lamp, cable tray. Back at -z (against a wall), you sit at +z.
+export function workDesk(len = 1.4) {
+  const g = G(), d = 0.6, H = 0.75, o = mat(OAK, { rough: 0.55 }), blk = mat(BLACK, { metal: 0.5, rough: 0.45 });
+  g.add(box(len, 0.03, d, o, { pos: [0, H - 0.015, 0] }));
+  [-1, 1].forEach(s => {
+    g.add(box(0.04, H - 0.03, 0.04, blk, { pos: [s * (len / 2 - 0.05), (H - 0.03) / 2, -d / 2 + 0.06] }));
+    g.add(box(0.04, H - 0.03, 0.04, blk, { pos: [s * (len / 2 - 0.05), (H - 0.03) / 2, d / 2 - 0.06] }));
+    g.add(box(0.04, 0.03, d - 0.08, blk, { pos: [s * (len / 2 - 0.05), 0.05, 0] }));
+  });
+  g.add(box(len - 0.1, 0.06, 0.12, blk, { pos: [0, H - 0.1, -d / 2 + 0.1] }));            // cable tray
+  // monitor on an arm (black, screen faces +z)
+  g.add(box(0.62, 0.37, 0.025, mat(0x111214, { rough: 0.3 }), { pos: [-0.12, H + 0.42, -0.16] }));
+  g.add(box(0.59, 0.33, 0.005, mat(0x1c2a36, { emissive: 0x24445c, emissiveIntensity: 0.45 }), { pos: [-0.12, H + 0.42, -0.146] }));
+  g.add(box(0.03, 0.3, 0.03, blk, { pos: [-0.12, H + 0.15, -0.25] }));
+  g.add(box(0.08, 0.04, 0.12, blk, { pos: [-0.12, H + 0.02, -0.25] }));
+  // laptop on a small stand, to the right
+  g.add(box(0.26, 0.012, 0.2, mat(0xb8bdc2, { metal: 0.7, rough: 0.3 }), { pos: [0.4, H + 0.09, -0.06] }));
+  const lid = box(0.26, 0.18, 0.008, mat(0xb8bdc2, { metal: 0.7, rough: 0.3 }), { pos: [0.4, H + 0.17, -0.16] }); lid.rotation.x = -0.25; g.add(lid);
+  g.add(box(0.05, 0.08, 0.16, blk, { pos: [0.4, H + 0.04, -0.08] }));
+  // keyboard + mouse
+  g.add(box(0.36, 0.015, 0.12, mat(0xe9e4da, { rough: 0.6 }), { pos: [-0.12, H + 0.008, 0.08] }));
+  g.add(box(0.05, 0.02, 0.09, mat(0xe9e4da, { rough: 0.6 }), { pos: [0.15, H + 0.01, 0.08] }));
+  // black desk lamp at the left end
+  g.add(cyl(0.06, 0.06, 0.015, blk, { pos: [-len / 2 + 0.12, H + 0.008, -0.18], seg: 16 }));
+  const arm = box(0.012, 0.4, 0.012, blk, { pos: [-len / 2 + 0.12, H + 0.2, -0.18] }); g.add(arm);
+  g.add(cyl(0.04, 0.07, 0.08, blk, { pos: [-len / 2 + 0.2, H + 0.38, -0.12], seg: 14 }));
   return g;
 }

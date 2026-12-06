@@ -268,21 +268,23 @@ function furnish(L, floor0, floor1, labels, lights) {
     // MASTER — Warm Tropical Minimal. King bed with its head on the LEFT wall, so it faces the
     // ensuite (KM/WC 1) door, not the facade; the storage/charging cabinet behind it is the
     // headboard; no bedside cabinets. The BIG piece is ONE built-in wardrobe, floor to ceiling,
-    // 60 cm deep, wrapping the stairwell corner: right wall (ensuite door → corner) + a column
+    // 60 cm deep, SLIDING doors (nothing swings into the room), wrapping the stairwell corner: right wall (ensuite door → corner) + a column
     // right of the entry door. (Not on the rear-left wall: 60 cm there would leave ~30 cm on
     // each side of the king bed.) Rear-left wall stays empty for now (no library). Makeup table
     // in the front-right corner on the RIGHT wall, mirror on that solid wall, window light from
     // the side — never facing the window.
     const M = R.master, face = 0.065;
-    const bz = (M.z0 + face + M.z1 - face) / 2;                    // bed centred front-to-back (~60 cm each side)
+    // bed nudged 15 cm toward the front wall so the push/pull ENTRY door (rear wall, x 2.0–2.7)
+    // opens a full 90° whichever side it's hinged on: 75 cm behind the bed, ~45 cm in front
+    const bz = M.z1 - face - 0.75 - 0.95;
     put(floor1, F.rug(2.3, 2.6, 0xcdb89a), 1.75, bz, 0, FH);
     put(floor1, F.headboardCabinet(2.4), M.x0 + face + 0.15, bz, Math.PI / 2, FH);
     put(floor1, F.kingBed(), M.x0 + face + 0.3 + 0.01 + 1.05, bz, Math.PI / 2, FH);
     const WH = FH - 0.24;                                          // wardrobe up to the ceiling
     const wz0 = 4.2 + 0.07, wz1 = L.ST.z0 - 0.03;
-    put(floor1, F.oakWardrobe(wz1 - wz0, WH, 3), M.x1 - face - 0.3, (wz0 + wz1) / 2, -Math.PI / 2, FH);
+    put(floor1, F.oakWardrobe(wz1 - wz0, WH, 3, { sliding: true }), M.x1 - face - 0.3, (wz0 + wz1) / 2, -Math.PI / 2, FH);
     const dB = 2.7 + 0.07, sx = L.ST.x0 - face;
-    put(floor1, F.oakWardrobe(sx - dB, WH, 1), (dB + sx) / 2, M.z1 - face - 0.3, Math.PI, FH);
+    put(floor1, F.oakWardrobe(sx - dB, WH, 2, { sliding: true }), (dB + sx) / 2, M.z1 - face - 0.3, Math.PI, FH);
     // makeup table: right wall between the window corner and the ensuite door, round LED mirror
     // on the wall; you sit facing the wall with the window light on your side
     const vz = M.z0 + face + 0.02 + 0.3;
@@ -345,8 +347,17 @@ function furnish(L, floor0, floor1, labels, lights) {
     put(floor1, F.bed(1.4, 2.0, PAL.fabricBlue), R.bed2.x0 + 1.0, R.bed2.z0 + 1.25, Math.PI / 2, FH);
     put(floor1, F.wardrobe(1.2, 2.1), R.bed2.x1 - 0.32, R.bed2.z1 - 0.9, -Math.PI / 2, FH);
     put(floor1, F.rug(1.6, 1.3, PAL.fabricSand), R.bed2.x0 + 1.1, R.bed2.z0 + 1.25, 0, FH);
-    put(floor1, F.bed(1.2, 2.0, PAL.fabricSand), R.bed3.x1 - 1.0, R.bed3.z0 + 1.25, -Math.PI / 2, FH);
-    put(floor1, F.desk(), R.bed3.x0 + 0.36, R.bed3.z1 - 0.6, Math.PI / 2, FH);
+    // KAMAR TIDUR 3 → the owner's work station, no bed: oak desk with monitor + laptop on the
+    // right (outer) wall, the window to the side so there's no glare on the screen; office
+    // chair; PC tower under the desk; a small library (rattan doors below, open shelves above)
+    // on the front wall right of the door.
+    const b3 = R.bed3, f3 = 0.065, dz = (b3.z0 + b3.z1) / 2 + 0.45;
+    put(floor1, F.workDesk(1.4), b3.x1 - f3 - 0.3, dz, -Math.PI / 2, FH);
+    put(floor1, F.officeChair(0x3b3c3e), b3.x1 - f3 - 0.95, dz, Math.PI / 2, FH);
+    put(floor1, F.pcTower(), b3.x1 - f3 - 0.3, dz + 0.5, Math.PI / 2, FH);
+    put(floor1, F.rug(1.2, 1.4, 0xcdb89a), b3.x1 - f3 - 0.75, dz, 0, FH);
+    const lx0 = 3.68 + 0.07, lx1 = b3.x1 - f3;
+    put(floor1, F.displayShelf(lx1 - lx0, 1.9), (lx0 + lx1) / 2, b3.z0 + f3 + 0.15, 0, FH);
   }
 
   /* pendants + lamps */
@@ -368,7 +379,7 @@ function furnish(L, floor0, floor1, labels, lights) {
   /* labels */
   const gymVer = gymLike(version) || version === 'phase3';
   const b2Label = gymVer ? 'Gym & Kerja' : 'Kamar Tidur 2';
-  const b3Label = gymVer ? 'Kamar Bayi' : 'Kamar Tidur 3';
+  const b3Label = gymVer ? 'Kamar Bayi' : 'Ruang Kerja';
   const diningLabel = version === 'newborn' ? 'Kamar Ibu & Bayi'
     : (version === 'phase2' || version === 'phase3') ? 'Ruang Makan' : 'Ruang Keluarga';
   const backyardLab = (version === 'phase2' || version === 'phase3')
