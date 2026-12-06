@@ -187,9 +187,29 @@ function furnish(L, floor0, floor1, labels, lights) {
     put(floor0, F.plant(1.6), 2.9, 13.1);
     put(floor0, F.plant(1.3), L.W - 0.4, 13.9);
   } else {
-    // Default / Phase 1: backyard is now roofed and left EMPTY (cement + pebble beds only)
-    // until the user decides what goes there. The old service corner, santai set, stepping
-    // stones and plants were removed on purpose (2026-12-06).
+    // Default / Phase 1: roofed laundry + dining yard, as in the approved design renders.
+    // Everything sits under the roof along the HOUSE rear wall; only the jemuran stands in the
+    // 60 cm open strip along the back wall. (Looking from the yard at the house the kitchen
+    // side, x near W, is on the left, so the laundry is there, by the kitchen plumbing.)
+    const zW = L.zEnc + 0.065, W_ = L.W, yi = W_ - 0.065;
+    // laundry corner (kitchen side): washer against the house wall, shelf above it,
+    // utility sink + baskets along the side wall
+    put(floor0, F.washer(), W_ - 0.45, zW + 0.32, 0);
+    put(floor0, F.wallShelf(0.85, 1.5), W_ - 0.5, zW + 0.13, 0);
+    put(floor0, F.utilitySink(), yi - 0.21, zW + 0.95, -Math.PI / 2);
+    put(floor0, F.laundryBasket(), yi - 0.24, zW + 1.55, 0);
+    put(floor0, F.laundryBasket(0xc29a6a), yi - 0.24, zW + 2.0, 0.4);
+    // square table + 4 chairs in front of the 4-pane window
+    put(floor0, F.squareDiningSet(0.8), 3.0, zW + 0.9, 0);
+    // slim steel storage rack + two snake plants on the other side wall, past the door swing
+    put(floor0, F.steelRack(0.9, 1.8, 0.4), 0.065 + 0.21, zW + 1.6, Math.PI / 2);
+    put(floor0, F.snakePlant(0.85), 0.3, zW + 2.35);
+    put(floor0, F.snakePlant(0.7), 0.3, zW + 2.75);
+    // jemuran: long stainless drying rack in the open strip, parallel to the slanted back wall
+    const bRot = Math.atan2(L.zBL - L.zBR, L.W);
+    put(floor0, F.jemuran(3.4, 1.6), W_ / 2, (L.zBL + L.zBR) / 2 - 0.065 - 0.3, bRot);
+    // two round LED ceiling lights under the yard roof
+    [[1.6, zW + 2.2], [3.4, zW + 3.6]].forEach(([x, z]) => { put(floor0, F.ceilingLight(FH - 0.22), x, z); lampAt(floor0, x, FH - 0.4, z, 0xfff1dc, 6); });
   }
 
   /* --- LANTAI 2 --- */

@@ -686,3 +686,84 @@ export function veloz(paint = 0x101113) {
   });
   return g;
 }
+
+/* ===================== backyard laundry + dining (Default / Phase 1) ===================== */
+// Built from the approved backyard design renders. All face +z (back against a wall at -z),
+// origin on the floor at the footprint centre.
+
+// Square light-oak table (size x size) with exactly four chairs, one per side.
+export function squareDiningSet(size = 0.8, wood = 0xc9a06a) {
+  const g = G(), topH = 0.75, tm = mat(wood, { rough: 0.6 });
+  g.add(box(size, 0.04, size, tm, { pos: [0, topH, 0] }));
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) =>
+    g.add(box(0.05, topH - 0.04, 0.05, tm, { pos: [sx * (size / 2 - 0.05), (topH - 0.04) / 2, sz * (size / 2 - 0.05)] })));
+  const d = size / 2 + 0.22;
+  [[0, -d, 0], [0, d, Math.PI], [-d, 0, Math.PI / 2], [d, 0, -Math.PI / 2]].forEach(([x, z, r]) => {
+    const ch = chair(wood); ch.position.set(x, 0, z); ch.rotation.y = r; g.add(ch);
+  });
+  const vase = cyl(0.05, 0.04, 0.14, mat(0xe8eef0, { rough: 0.1, opacity: 0.7 }), { pos: [0, topH + 0.09, 0], seg: 14 });
+  g.add(vase);
+  for (let i = 0; i < 6; i++) {
+    const a = i * 1.05, lf = box(0.03, 0.22, 0.008, mat(PAL.green, { rough: 0.8, side: THREE.DoubleSide }), { pos: [Math.cos(a) * 0.04, topH + 0.25, Math.sin(a) * 0.04] });
+    lf.rotation.set(Math.sin(a) * 0.4, a, Math.cos(a) * 0.4); g.add(lf);
+  }
+  return g;
+}
+
+// Small white utility sink on a steel stand with a wall tap.
+export function utilitySink() {
+  const g = G(), steel = mat(0x9aa0a6, { metal: 0.6, rough: 0.35 });
+  [[-0.22, -0.17], [0.22, -0.17], [-0.22, 0.17], [0.22, 0.17]].forEach(([x, z]) => g.add(box(0.03, 0.72, 0.03, steel, { pos: [x, 0.36, z] })));
+  g.add(box(0.52, 0.18, 0.42, 0xf4f4f2, { pos: [0, 0.8, 0], rough: 0.25 }));
+  g.add(box(0.44, 0.02, 0.34, 0xd8dcdf, { pos: [0, 0.89, 0], rough: 0.2, metal: 0.2 }));
+  g.add(cyl(0.012, 0.012, 0.16, PAL.steel, { pos: [0, 1.02, -0.19], metal: 0.9, rough: 0.2 }));
+  const sp = cyl(0.01, 0.01, 0.12, PAL.steel, { pos: [0, 1.1, -0.13], metal: 0.9, rough: 0.2 }); sp.rotation.x = Math.PI / 2; g.add(sp);
+  return g;
+}
+
+// Light-oak floating shelf on two brackets, with detergent bottles + a basket. y = shelf height.
+export function wallShelf(len = 1.0, y = 1.5) {
+  const g = G();
+  g.add(box(len, 0.03, 0.25, PAL.woodLight, { pos: [0, y, 0] }));
+  [-len / 2 + 0.1, len / 2 - 0.1].forEach(x => g.add(box(0.025, 0.16, 0.2, PAL.charcoal, { pos: [x, y - 0.09, -0.02], metal: 0.4 })));
+  [[0.09, 0.26, 0x2f7fc1], [0.08, 0.22, 0xf1f1f1], [0.09, 0.2, 0xd9506a], [0.07, 0.24, 0x7cc4a0]]
+    .forEach(([r, h, c], i) => g.add(cyl(r * 0.6, r * 0.6, h, c, { pos: [-len / 2 + 0.16 + i * 0.14, y + 0.015 + h / 2, 0.01], seg: 12, rough: 0.4 })));
+  g.add(box(0.24, 0.14, 0.18, 0xb48a5a, { pos: [len / 2 - 0.18, y + 0.085, 0], rough: 0.9 }));
+  return g;
+}
+
+// Woven laundry basket.
+export function laundryBasket(color = 0xb48a5a) {
+  const g = G();
+  g.add(cyl(0.22, 0.19, 0.48, color, { pos: [0, 0.24, 0], seg: 18, rough: 0.95 }));
+  g.add(box(0.3, 0.06, 0.2, mat(0xf0ece4, { rough: 0.95 }), { pos: [0, 0.48, 0] }));   // towel on top
+  return g;
+}
+
+// Slim slotted-steel shelf with clear storage boxes.
+export function steelRack(w = 0.9, h = 1.8, d = 0.4) {
+  const g = G(), steel = mat(0x5f646a, { metal: 0.55, rough: 0.4 });
+  const clear = mat(0xdfe6ea, { rough: 0.2, opacity: 0.75 });
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => g.add(box(0.03, h, 0.03, steel, { pos: [sx * (w / 2 - 0.015), h / 2, sz * (d / 2 - 0.015)] })));
+  [0.06, 0.5, 0.95, 1.4, h - 0.015].forEach(y => g.add(box(w, 0.02, d, steel, { pos: [0, y, 0] })));
+  [0.07, 0.51, 0.96].forEach(y => [-0.21, 0.21].forEach(x => g.add(box(0.38, 0.32, 0.34, clear, { pos: [x, y + 0.17, 0] }))));
+  return g;
+}
+
+// Snake plant (sansevieria) in a white pot.
+export function snakePlant(h = 0.8) {
+  const g = G();
+  g.add(cyl(0.15, 0.12, 0.3, 0xf2f0ea, { pos: [0, 0.15, 0], seg: 16, rough: 0.5 }));
+  const leaf = mat(0x3f6b3a, { rough: 0.7, side: THREE.DoubleSide });
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2, r = 0.04 + (i % 3) * 0.025, lh = h * (0.6 + (i % 4) * 0.12);
+    const l = box(0.05, lh, 0.008, leaf, { pos: [Math.cos(a) * r, 0.3 + lh / 2, Math.sin(a) * r] });
+    l.rotation.y = a; l.rotation.z = (i % 2 ? 1 : -1) * 0.08; g.add(l);
+  }
+  return g;
+}
+
+// Surface-mounted round LED ceiling light; origin on the floor, disc hangs at ceilY.
+export function ceilingLight(ceilY = 2.78) {
+  return G(cyl(0.13, 0.13, 0.03, mat(0xffffff, { emissive: 0xfff2d6, emissiveIntensity: 0.9 }), { pos: [0, ceilY - 0.015, 0], seg: 24, cast: false }));
+}
