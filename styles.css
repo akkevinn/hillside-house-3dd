@@ -76,6 +76,11 @@ select#version:hover { border-color: rgba(111,182,255,0.45); }
   background: var(--panel); backdrop-filter: blur(14px); border: 1px solid var(--stroke);
   color: var(--text); padding: 10px 16px; border-radius: 10px; font-size: 13px;
 }
+#fpHint .fpFloors { margin-left: 10px; display: inline-flex; gap: 6px; vertical-align: middle; }
+#fpHint button { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--stroke);
+  border-radius: 7px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+#fpHint button:hover { background: rgba(255,255,255,0.16); }
+#fpHint button.on { background: rgba(255,255,255,0.24); border-color: rgba(255,255,255,0.5); }
 #fpHint kbd { background: rgba(255,255,255,0.1); border: 1px solid var(--stroke); border-radius: 5px;
   padding: 1px 6px; margin: 0 1px; font-family: ui-monospace, monospace; font-size: 11px; }
 

@@ -582,17 +582,51 @@ function axisClear(x, z, y0, axis, d) {
   }
   return true;
 }
+// Look around by CLICK-AND-DRAG only (no pointer lock): moving the pointer alone never turns
+// the camera. PointerLockControls is kept just for its moveForward/moveRight helpers.
+const look = new THREE.Euler(0, 0, 0, 'YXZ'); let dragging = false, lastX = 0, lastY = 0;
+canvas.addEventListener('pointerdown', e => { if (!fp.enabled) return; dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  if (!fp.enabled || !dragging) return;
+  look.setFromQuaternion(camera.quaternion);
+  look.y -= (e.clientX - lastX) * 0.004; look.x -= (e.clientY - lastY) * 0.004;
+  look.x = THREE.MathUtils.clamp(look.x, -1.3, 1.3);
+  camera.quaternion.setFromEuler(look); lastX = e.clientX; lastY = e.clientY;
+});
+const endDrag = e => { dragging = false; try { canvas.releasePointerCapture(e.pointerId); } catch (_) {} };
+canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+// local floor-plan (x, z) → world (the model is mirrored in x)
+const toWorld = (x, z) => [model.L.center.cx - x, z - model.L.center.cz];
+// Switch floor and stand at the stairs: Lantai 2 → on the landing where the stair arrives,
+// Lantai 1 → in the family area at the foot of the stair. Shows the upper floor when going up.
+function goLevel(n) {
+  if (!fp.enabled || !model) return;
+  walkLevel = n;
+  if (n === 1 && !$('upper').checked) { $('upper').checked = true; applyVisibility(); }
+  const R = model.L.rooms;
+  const [x, z] = n === 1 ? toWorld((R.hall.x0 + R.hall.x1) / 2, (R.hall.z0 + R.hall.z1) / 2)
+                         : toWorld(model.L.splitX - 0.5, model.L.ST.z1 + 1.35);   // clear of the sofa
+  camera.position.set(x, 1.65 + n * model.L.FH, z); vel.set(0, 0, 0);
+  $('fpL1').classList.toggle('on', n === 0); $('fpL2').classList.toggle('on', n === 1);
+}
 function enterFP() {
   savedCam = { p: camera.position.clone(), t: orbit.target.clone() }; orbit.enabled = false;
   walkLevel = 0;
   const [lx, lz] = C(model.L.rooms.living);
   camera.position.set(model.L.center.cx - lx, 1.65, lz - model.L.center.cz);   // mirrored x
   camera.fov = WALK_FOV; camera.updateProjectionMatrix();   // natural lens for first-person
-  fp.getObject().rotation.set(0, Math.PI, 0); fp.enabled = true; fp.lock(); $('fpHint').style.display = 'block';
+  camera.rotation.set(0, Math.PI, 0, 'YXZ'); fp.enabled = true; $('fpHint').style.display = 'block'; if ($('legend')) $('legend').style.display = 'none';
+  $('fpL1').classList.add('on'); $('fpL2').classList.remove('on');
 }
-function exitFP() { fp.enabled = false; fp.unlock(); orbit.enabled = true; camera.fov = ORBIT_FOV; camera.updateProjectionMatrix(); if (savedCam) { camera.position.copy(savedCam.p); orbit.target.copy(savedCam.t); } $('fpHint').style.display = 'none'; $('walk').checked = false; }
+function exitFP() { fp.enabled = false; dragging = false; orbit.enabled = true; camera.fov = ORBIT_FOV; camera.updateProjectionMatrix(); if (savedCam) { camera.position.copy(savedCam.p); orbit.target.copy(savedCam.t); } $('fpHint').style.display = 'none'; if ($('legend')) $('legend').style.display = ''; $('walk').checked = false; }
 $('walk').onchange = e => e.target.checked ? enterFP() : exitFP();
-fp.addEventListener('unlock', () => { if (fp.enabled) exitFP(); });
+$('fpL1').onclick = () => goLevel(0); $('fpL2').onclick = () => goLevel(1); $('fpExit').onclick = () => exitFP();
+addEventListener('keydown', e => {
+  if (!fp.enabled) return;
+  if (e.code === 'Escape') exitFP();
+  else if (e.code === 'KeyE') goLevel(1);
+  else if (e.code === 'KeyQ') goLevel(0);
+});
 
 /* ============================ loop ============================ */
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); composer?.setSize(innerWidth, innerHeight); }
@@ -639,7 +673,6 @@ function tick() {
     const fwd = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
     const str = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
     vel.z -= fwd * 19 * dt; vel.x -= str * 19 * dt;
-    if (keys.KeyE) walkLevel = 1; if (keys.KeyQ) walkLevel = 0;     // E = upstairs, Q = downstairs
     const o = fp.getObject();
     const ox = o.position.x, oz = o.position.z, baseY = walkLevel * model.L.FH;
     fp.moveRight(-vel.x * dt); fp.moveForward(-vel.z * dt);   // candidate move (camera-local → world XZ)
