@@ -155,7 +155,8 @@ function furnish(L, floor0, floor1, labels, lights) {
   if (version === 'phase2' || version === 'phase3') put(floor0, F.kitchenLinear(1.1), R.kitchen.x1 - 0.34, R.kitchen.z1 + 0.7, Math.PI / 2);
   // carport + greenery
   // car on the left, in front of the window — the right side is the raised porch
-  put(floor0, F.car(0x5f6b78), 1.25, Math.min(L.zCar - 2.35, 2.2));
+  // the user's car: black Toyota Veloz 2024 (4.475 m), nose-in, 5 cm off the front wall
+  put(floor0, F.veloz(), 1.25, L.zCar - 0.065 - 0.05 - 4.475 / 2);
 
   // backyard — open lawn with a laundry/camping setup (default/Phase 1) OR the Phase 2 annex
   if (version === 'phase2' || version === 'phase3') {

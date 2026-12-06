@@ -617,3 +617,72 @@ export function crib() {
   });
   return g;
 }
+
+/* -------------------------------------------------------- Toyota Veloz 2024 (black) */
+// Low-poly but to-scale 7-seat MPV in the Veloz's proportions: 4.475 L x 1.75 W x 1.70 H,
+// 2.75 m wheelbase. Body = extruded side profile (sloped bonnet, raked windscreen, long flat
+// roof, near-vertical tailgate); glossy black clearcoat paint, dark glass, LED light bars
+// front and rear (the Veloz's full-width tail lamp), two-tone alloys, roof rails.
+// Front of the car faces +z, origin on the ground at the car's centre.
+export function veloz(paint = 0x101113) {
+  const g = G();
+  const L = 4.475, W = 1.75, hw = W / 2;
+  const body = new THREE.MeshPhysicalMaterial({ color: paint, metalness: 0.35, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.8 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x4a5866, metalness: 0.6, roughness: 0.02, clearcoat: 1, envMapIntensity: 2.6, side: THREE.DoubleSide });
+  const trim = mat(0x1b1c1e, { rough: 0.7 });
+  const chrome = mat(0xd5d8dc, { metal: 0.95, rough: 0.15 });
+  // side profile (u = z along the car, v = height)
+  // (the extrude bevel adds 4 cm all round, so the outline is inset to land on 4.475 x 1.70)
+  const P = [[-2.195, 0.34], [2.16, 0.36], [2.195, 0.55], [2.195, 0.78], [2.08, 0.94], [1.1, 1.07],
+             [0.4, 1.62], [-1.92, 1.66], [-2.13, 1.55], [-2.195, 1.05]];
+  const sh = new THREE.Shape(); sh.moveTo(P[0][0], P[0][1]); P.slice(1).forEach(([u, v]) => sh.lineTo(u, v)); sh.closePath();
+  const bevel = 0.05, depth = W - 2 * bevel;
+  const bg = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: 0.04, bevelSegments: 3 });
+  const shell = new THREE.Mesh(bg, body);
+  shell.rotation.y = -Math.PI / 2; shell.position.x = depth / 2;        // shape-u -> +z, extrusion -> -x
+  shell.castShadow = shell.receiveShadow = true; g.add(shell);
+  // glasshouse: dark glass bands just proud of the body
+  const sideGlass = [[-2.0, 1.1], [0.98, 1.1], [0.42, 1.56], [-1.9, 1.6]];
+  [-1, 1].forEach(s => {
+    const gs = new THREE.Shape(); gs.moveTo(...sideGlass[0]); sideGlass.slice(1).forEach(p => gs.lineTo(...p)); gs.closePath();
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(gs), glass);
+    m.rotation.y = s > 0 ? -Math.PI / 2 : Math.PI / 2; m.position.x = s * (hw + 0.002);
+    if (s < 0) m.scale.x = -1;
+    g.add(m);
+    // black B/C pillars + chrome beltline
+    [-0.35, -1.25].forEach(z => g.add(box(0.012, 0.5, 0.09, trim, { pos: [s * (hw + 0.006), 1.37, z] })));
+    g.add(box(0.012, 0.025, 3.0, chrome, { pos: [s * (hw + 0.006), 1.1, -0.55] }));
+    // black wheel-arch cladding + side sill
+    g.add(box(0.03, 0.12, 2.9, trim, { pos: [s * (hw + 0.01), 0.38, 0] }));
+    // mirrors
+    g.add(box(0.14, 0.1, 0.18, body, { pos: [s * (hw + 0.08), 1.15, 0.85] }));
+  });
+  // windscreen + tailgate glass
+  const ws = box(W - 0.2, 0.88, 0.01, glass, { pos: [0, 1.392, 0.787] }); ws.rotation.x = -0.905; g.add(ws);
+  const rg = box(W - 0.26, 0.4, 0.01, glass, { pos: [0, 1.36, -2.21] }); rg.rotation.x = 0.13; g.add(rg);
+  // front: black grille with chrome surround, slim LED headlamps joined by a light bar, fog area
+  g.add(box(1.1, 0.26, 0.02, trim, { pos: [0, 0.56, 2.245] }));
+  g.add(box(1.14, 0.02, 0.025, chrome, { pos: [0, 0.7, 2.246] }));
+  const led = mat(0xffffff, { emissive: 0xeaf4ff, emissiveIntensity: 1.2, rough: 0.2 });
+  [-1, 1].forEach(s => g.add(box(0.36, 0.06, 0.03, led, { pos: [s * 0.62, 0.86, 2.2] })));
+  g.add(box(0.85, 0.018, 0.03, chrome, { pos: [0, 0.87, 2.2] }));
+  // rear: full-width tail-lamp bar + bumper
+  const tail = mat(0x8a0d12, { emissive: 0xc0141c, emissiveIntensity: 0.6, rough: 0.3 });
+  g.add(box(1.5, 0.055, 0.03, tail, { pos: [0, 1.08, -2.24] }));
+  [-1, 1].forEach(s => g.add(box(0.2, 0.18, 0.03, tail, { pos: [s * 0.72, 1.0, -2.235] })));
+  g.add(box(1.6, 0.18, 0.04, trim, { pos: [0, 0.42, -2.25] }));
+  // roof rails
+  [-1, 1].forEach(s => g.add(box(0.035, 0.04, 2.0, trim, { pos: [s * 0.66, 1.72, -0.75] })));
+  // wheels: 16" two-tone alloys on 205/55 tyres, 2.75 m wheelbase
+  [[-1, 1.375], [1, 1.375], [-1, -1.375], [1, -1.375]].forEach(([s, z]) => {
+    const tyre = cyl(0.32, 0.32, 0.2, 0x151515, { seg: 28, rough: 0.9 });
+    tyre.rotation.z = Math.PI / 2; tyre.position.set(s * (hw - 0.12), 0.32, z); g.add(tyre);
+    const rim = cyl(0.21, 0.21, 0.205, 0x2a2c2f, { seg: 24, metal: 0.7, rough: 0.3 });
+    rim.rotation.z = Math.PI / 2; rim.position.set(s * (hw - 0.12), 0.32, z); g.add(rim);
+    for (let k = 0; k < 5; k++) {                                         // machined-silver spokes
+      const sp = box(0.012, 0.36, 0.045, chrome, { pos: [s * (hw - 0.015), 0.32, z], cast: false });
+      sp.rotation.x = k * Math.PI / 5; g.add(sp);
+    }
+  });
+  return g;
+}
