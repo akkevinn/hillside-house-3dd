@@ -145,7 +145,7 @@ function ceiling(group, x0, x1, z0, z1, y) {
 // box corners it wraps -> where its back ray meets the box. 11 treads + the landing = 12 risers
 // of 0.25 m (plan: "+0.25"). Open steel frame like the real stair (white square tube, dark
 // treads); the treads over the right side are closed underneath as a custom storage cabinet,
-// entirely under the stair, with a pair of doors facing the kitchen (fridge stands 0.6 m away).
+// entirely under the stair, with a pair of doors facing the kitchen; the 0.6 m in front of them is under the stair.
 function buildWinderStair(group, L, FH) {
   const S = L.ST, C = { x: S.cx, z: S.cz };
   const R = { x0: S.x0, x1: S.x1 - T / 2, z0: S.z0 + T / 2, z1: S.z1 };
@@ -178,6 +178,16 @@ function buildWinderStair(group, L, FH) {
     const m = box(len, s, s, steel, { pos: [(p.x + q.x) / 2, y, (p.z + q.z) / 2] });
     m.rotation.y = -Math.atan2(q.z - p.z, q.x - p.x); group.add(m);
   };
+  const CAB_Z = R.z1 - 0.6;
+  const clipZ = (pts, zc) => {          // keep the part of a plan polygon with z <= zc
+    const out = [];
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], q = pts[(i + 1) % pts.length], pin = p.z <= zc, qin = q.z <= zc;
+      if (pin) out.push(p);
+      if (pin !== qin) { const t = (zc - p.z) / (q.z - p.z); out.push({ x: p.x + (q.x - p.x) * t, z: zc }); }
+    }
+    return out;
+  };
   const post = (p, y0, y1, s = 0.04) => { if (y1 - y0 > 0.01) group.add(box(s, y1 - y0, s, steel, { pos: [p.x, (y0 + y1) / 2, p.z] })); };
 
   for (let k = 0; k < N; k++) {
@@ -187,16 +197,19 @@ function buildWinderStair(group, L, FH) {
     tube(C, out[0], top - TH - 0.02);                                         // nosing frame
     for (let i = 0; i < out.length - 1; i++) tube(out[i], out[i + 1], top - TH - 0.02);   // outer frame
     post(out[0], k * rise, top - TH);                                         // zig-zag stringer post
-    // under-stair storage: close the treads over the right side down to the floor
+    // under-stair storage: close the treads over the right side down to the floor, but only
+    // up to CAB_Z: the last 0.6 m under the top treads stays open (still ~2.1 m headroom) as
+    // the space in front of the cabinet doors, so the kitchen keeps its full length
     if (a >= THREE.MathUtils.degToRad(270)) {
-      const blk = prism(poly, 0, top - TH - 0.045, board); blk.userData.collide = true;
+      const cp = clipZ(poly, CAB_Z);
+      if (cp.length >= 3) { const blk = prism(cp, 0, top - TH - 0.045, board); blk.userData.collide = true; }
     }
   }
   post(C, 0, FH + 0.95, 0.06);                                                // centre newel
 
-  // storage door: a pair of narrow doors on the cabinet's kitchen-side face (z = back of the
-  // stair box), facing the fridge across a 0.6 m gap; each leaf swings < 0.4 m
-  const dx0 = C.x + 0.1, dx1 = R.x1 - 0.06, dzf = R.z1 + 0.02, dm = (dx0 + dx1) / 2;
+  // storage door: a pair of narrow doors on the cabinet's kitchen-side face (CAB_Z, 0.6 m in
+  // from the back of the stair), facing the fridge; each leaf swings < 0.4 m
+  const dx0 = C.x + 0.1, dx1 = R.x1 - 0.06, dzf = CAB_Z + 0.02, dm = (dx0 + dx1) / 2;
   const leaf = mat(0xd9cdb8, { rough: 0.6 }), knob = mat(0x2b2d30, { metal: 0.5 });
   group.add(box(dm - dx0 - 0.005, 2.0, 0.03, leaf, { pos: [(dx0 + dm) / 2, 1.02, dzf] }));
   group.add(box(dx1 - dm - 0.005, 2.0, 0.03, leaf, { pos: [(dm + dx1) / 2, 1.02, dzf] }));

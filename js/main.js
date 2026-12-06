@@ -148,11 +148,10 @@ function furnish(L, floor0, floor1, labels, lights) {
   put(floor0, F.basin(), R.toilet.x0 + 0.45, R.toilet.z1 - 0.3, Math.PI);   // back wall, clear of the door
   // kitchen — counter along the right wall, shortened to leave a gap at its front end
   let [kx, kz] = C(R.kitchen);
-  // under-stair cabinet door faces the kitchen: keep a 0.6 m gap in front of it, then the
-  // fridge (against the right wall, facing the dining), then a compact counter to the back wall
-  const fz0 = R.kitchen.z0 + 0.6, fz1 = fz0 + 0.7, kBack = R.kitchen.z1 - 0.065, kLen = kBack - fz1 - 0.03;
-  put(floor0, F.kitchenLinear(kLen, { sinkAt: 0.23 / kLen, stoveAt: 1 - 0.25 / kLen, sinkW: 0.42, stoveW: 0.45 }),
-    R.kitchen.x1 - 0.34, (fz1 + 0.03 + kBack) / 2, Math.PI / 2);
+  // the under-stair cabinet's door gap is under the stair itself, so the kitchen starts with the
+  // fridge (against the right wall, facing the dining) and a full counter runs to the back wall
+  const fz0 = R.kitchen.z0 + 0.02, fz1 = fz0 + 0.7, kBack = R.kitchen.z1 - 0.065, kLen = kBack - fz1 - 0.03;
+  put(floor0, F.kitchenLinear(kLen), R.kitchen.x1 - 0.34, (fz1 + 0.03 + kBack) / 2, Math.PI / 2);
   put(floor0, F.fridge(), R.kitchen.x1 - 0.065 - 0.36, (fz0 + fz1) / 2, -Math.PI / 2);
   // Phase 2: the kitchen now reaches into the extension → continue the counter along the right wall
   if (version === 'phase2' || version === 'phase3') put(floor0, F.kitchenLinear(1.1), R.kitchen.x1 - 0.34, R.kitchen.z1 + 0.7, Math.PI / 2);
