@@ -253,9 +253,10 @@ export function buildHouse(textures = {}, L, version = 'default') {
   } else {
     wall(groups.wallsExt, 'x', zEnc, X0, X1, 0, FH, [
       { from: 0.7, to: 1.6, sill: 0, head: 2.2, kind: 'door' },       // backyard door on the left (swapped)
-      // as built (photo): one long black-framed ribbon window of 4 equal panes, sill ~1.1 m,
-      // head just under the ceiling, running from right of the door across the dining + kitchen
-      { from: 2.0, to: 4.75, sill: 1.1, head: 2.75, kind: 'window', panes: 4 },
+      // as built (photo): a black-framed window of 4 equal panes (sill ~1.1 m, head ~2.5 m).
+      // It stops at x 4.0, clear of the kitchen counter on the right wall (x 4.36-4.96),
+      // so the counter never runs into the window.
+      { from: 2.0, to: 4.0, sill: 1.1, head: 2.5, kind: 'window', panes: 4 },
     ], extMat);
   }
   // side walls are solid — windows only on front & back faces (extended to gfBack in Phase 2)
