@@ -450,10 +450,9 @@ export function buildHouse(textures = {}, L, version = 'default') {
   wall(groups.wallsExt, 'z', X0, gfBack, zBL, 0, ybh, [], bwmat);
   wall(groups.wallsExt, 'z', X1, gfBack, zBR, 0, ybh, [], bwmat);
   const dx = W, dz = zBR - zBL, backLen = Math.hypot(dx, dz), backRot = -Math.atan2(dz, dx);
-  // the roofed yard's roof stops 60 cm short of the back wall, so that wall carries nothing:
-  // keep it at its as-built boundary height and let sky + sun in over it
-  const bh = yardRoof ? YARD_H : ybh;
-  const back = box(backLen, bh, T, bwmat, { pos: [W / 2, bh / 2, (zBL + zBR) / 2] });
+  // the roofed yard's back wall runs up to roof level too, so the ONLY opening is the 60 cm
+  // strip in the roof along it (sun + air come straight down, not over the wall)
+  const back = box(backLen, ybh, T, bwmat, { pos: [W / 2, ybh / 2, (zBL + zBR) / 2] });
   back.rotation.y = backRot; groups.wallsExt.add(back);
 
   /* ===== Default / Phase 1: roofed backyard ===== */
