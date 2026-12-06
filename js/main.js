@@ -267,11 +267,10 @@ function furnish(L, floor0, floor1, labels, lights) {
   } else {
     // MASTER — Warm Tropical Minimal. King bed with its head on the LEFT wall, facing the right
     // wall (ensuite side), never the facade; the storage/charging cabinet behind it is the
-    // headboard; no bedside cabinets. The user wants a TV IN FRONT of the bed, so the wardrobe
-    // moved BESIDE the bed: a 1.87 m sliding-door built-in on the rear-left wall (+ the tall
+    // headboard; no bedside cabinets, NO TV (tried, user dropped it). The wardrobe stands
+    // BESIDE the bed: a 1.87 m sliding-door built-in on the rear-left wall (+ the tall
     // column right of the entry door). To fit it in the 3.1 m depth the bed sits 5 cm off the
-    // front wall (you get in from the wardrobe side, ~55 cm walkway). TV centred on the bed,
-    // above the ensuite door on a tilt bracket.
+    // front wall (you get in from the wardrobe side, ~55 cm walkway).
     const M = R.master, face = 0.065;
     const bz = M.z0 + face + 0.05 + 0.95;                          // bed (frame 1.9 wide) 5 cm off the front wall
     put(floor1, F.rug(2.3, 2.3, 0xcdb89a), 1.75, bz + 0.15, 0, FH);
@@ -281,9 +280,6 @@ function furnish(L, floor0, floor1, labels, lights) {
     const dA = 2.0 - 0.07, dB = 2.7 + 0.07, sx = L.ST.x0 - face;
     put(floor1, F.oakWardrobe(dA - face, WH, 4, { sliding: true }), (face + dA) / 2, M.z1 - face - 0.3, Math.PI, FH);
     put(floor1, F.oakWardrobe(sx - dB, WH, 2, { sliding: true }), (dB + sx) / 2, M.z1 - face - 0.3, Math.PI, FH);
-    // TV dead centre in front of the bed: ABOVE the ensuite door (the door sits on the bed's
-    // centre line, 6 cm off), on a tilt bracket angled ~12° down; bottom edge 2.12 m (door head 2.05)
-    put(floor1, F.wallTV(1.11, 2.12 + 0.32, { shelf: false, tilt: 0.21 }), M.x1 - face, bz, -Math.PI / 2, FH);
     // makeup table: right wall between the window corner and the ensuite door, round LED mirror
     // on the wall; you sit facing the wall with the window light on your side
     const vz = M.z0 + face + 0.02 + 0.3;
