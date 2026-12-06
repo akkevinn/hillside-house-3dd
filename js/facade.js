@@ -145,6 +145,36 @@ export function buildFacade(groups, L, M, TEX = {}) {
   bx(E, 4.76, 4.86, 1.62, 1.98, zCar - 0.78, zCar - 0.54, M.meter);
   bx(E, 4.758, 4.76, 1.76, 1.92, zCar - 0.74, zCar - 0.58, M.glass, { cast: false });
 
+  // PDAM water supply point (photo): a low charcoal concrete plinth running from the porch
+  // wall's end cap toward the street, with the meter assembly on top: grey PVC riser ->
+  // brass gate valve (red handwheel) -> water meter (blue body, white dial cap) -> brass
+  // fittings -> black pipe down into the plinth; plus a capped white PVC stub.
+  {
+    const P = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, metalness: 0, ...o });
+    const pvc = P(0x8d9297), brass = P(0xb8913a, { metalness: 0.8, roughness: 0.35 }), red = P(0xc0283a),
+      blue = P(0x2a5db0, { roughness: 0.35 }), white = P(0xf2f2f2, { roughness: 0.3 }), blk = P(0x1c1d1f);
+    const cyl = (r, h, m, x, y, z, axis = 'y') => {
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 18), m);
+      if (axis === 'z') c.rotation.x = Math.PI / 2;
+      c.position.set(x, y, z); c.castShadow = true; G.add(c); return c;
+    };
+    const vz1 = pz0 - 0.04, vz0 = vz1 - 1.3, ph = 0.12, mx = W - 0.26, py = ph + 0.11;
+    bx(G, W - 0.55, W, 0, ph, vz0, vz1, M.charcoal);                     // plinth
+    cyl(0.025, py - ph, pvc, mx, (ph + py) / 2, vz1 - 0.1);              // PVC riser by the wall
+    cyl(0.025, 0.14, pvc, mx, py, vz1 - 0.17, 'z');                      // PVC elbow run
+    cyl(0.03, 0.08, brass, mx, py, vz1 - 0.28, 'z');                     // gate valve body
+    cyl(0.006, 0.06, brass, mx, py + 0.05, vz1 - 0.28);                  // valve stem
+    const hw = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 8, 20), red);
+    hw.rotation.x = Math.PI / 2; hw.position.set(mx, py + 0.08, vz1 - 0.28); G.add(hw);   // red handwheel
+    cyl(0.02, 0.1, brass, mx, py, vz1 - 0.37, 'z');                      // union
+    bx(G, mx - 0.045, mx + 0.045, py - 0.05, py + 0.04, vz1 - 0.52, vz1 - 0.42, blue);   // meter body
+    cyl(0.055, 0.06, white, mx, py + 0.07, vz1 - 0.47);                  // meter dial cap
+    cyl(0.02, 0.12, brass, mx, py, vz1 - 0.58, 'z');                     // outlet fitting
+    cyl(0.03, 0.05, brass, mx, py, vz1 - 0.66, 'z');                     // outlet valve
+    cyl(0.022, py - ph, blk, mx, (ph + py) / 2 - 0.02, vz1 - 0.7);       // black pipe down into the plinth
+    cyl(0.025, 0.24, white, W - 0.12, ph + 0.12, vz0 + 0.35);            // capped white PVC stub
+  }
+
   /* ================= LANTAI 2 (cantilevered over the carport) ================= */
   // slab edge fascia (cream band) + cream soffit under the cantilever
   bx(S, 0, W, FH - SLAB - 0.03, FH + 0.05, zo2 - 0.06, zo2, M.cream);
