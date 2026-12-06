@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "house3d",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["serve.py", "8142"],
+      "port": 8142
+    }
+  ]
+}

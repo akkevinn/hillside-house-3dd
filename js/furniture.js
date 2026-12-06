@@ -901,3 +901,113 @@ export function sheerCurtain(w = 0.4, h = 2.5) {
   for (let i = 0; i < n; i++) g.add(box(w / n + 0.01, h, 0.006, m, { pos: [-w / 2 + (i + 0.5) * w / n, h / 2 + 0.05, (i % 2) * 0.03], cast: false }));
   return g;
 }
+
+/* ===================== master bedroom — Warm Tropical Minimal (Phase 1/2) ===================== */
+// Every piece has its back at -z and faces +z.
+
+// King bed (180x200) on a low oak platform, NO headboard of its own: the storage cabinet
+// behind it is the headboard. Head end at -z.
+export function kingBed() {
+  const g = G(), o = mat(OAK, { rough: 0.55 }), l = 2.0, w = 1.8;
+  g.add(box(w + 0.1, 0.22, l + 0.1, o, { pos: [0, 0.13, 0] }));                       // platform
+  g.add(box(w - 0.1, 0.02, l, BLACK, { pos: [0, 0.01, 0], cast: false }));            // shadow-gap plinth
+  g.add(box(w, 0.24, l, 0xf3efe7, { pos: [0, 0.36, 0], rough: 0.95 }));               // mattress
+  g.add(box(w + 0.04, 0.08, l * 0.68, 0xefe9dd, { pos: [0, 0.51, l * 0.16], rough: 0.98 }));  // linen duvet
+  g.add(box(w + 0.06, 0.09, 0.5, 0x3b3c3e, { pos: [0, 0.53, l / 2 - 0.3], rough: 0.98 }));   // charcoal throw at the foot
+  const pw = (w - 0.12) / 2;
+  [-1, 1].forEach(s => {
+    g.add(box(pw, 0.16, 0.4, 0xf8f6f1, { pos: [s * (pw / 2 + 0.03), 0.56, -l / 2 + 0.28], rough: 0.97 }));
+    g.add(box(pw * 0.7, 0.14, 0.3, s < 0 ? 0xc9b79c : 0x7c8a6a, { pos: [s * (pw / 2 + 0.03), 0.6, -l / 2 + 0.5], rough: 0.97 }));
+  });
+  return g;
+}
+
+// Storage cabinet behind the bed (doubles as the headboard): oak body, upholstered sand panel
+// where the bed rests, rattan doors at both ends, a deep top to put things on, a charging strip
+// (sockets + USB) along the top, two small lamps on top and a print on the wall above.
+export function headboardCabinet(len = 2.4, h = 1.05) {
+  const g = G(), d = 0.3, o = mat(OAK, { rough: 0.55 }), rt = mat(RATTAN, { rough: 0.95 });
+  g.add(box(len, h - 0.04, d, o, { pos: [0, (h - 0.04) / 2, 0] }));
+  g.add(box(len + 0.04, 0.04, d + 0.04, o, { pos: [0, h - 0.02, 0.02] }));            // top
+  g.add(box(len - 0.62, h - 0.4, 0.04, 0xc9b79c, { pos: [0, 0.3 + (h - 0.4) / 2, d / 2 + 0.02], rough: 0.97 }));  // padded panel
+  [-1, 1].forEach(s => g.add(box(0.27, h - 0.14, 0.01, rt, { pos: [s * (len / 2 - 0.16), (h - 0.04) / 2, d / 2 + 0.006] })));
+  g.add(box(len - 0.1, 0.01, 0.01, mat(0xffffff, { emissive: 0xffd9a0, emissiveIntensity: 0.8 }), { pos: [0, h - 0.05, d / 2 + 0.025], cast: false }));  // LED under the lip
+  // charging strip on the top: socket + USB plates at both bed sides
+  [-1, 1].forEach(s => {
+    g.add(box(0.16, 0.012, 0.07, 0xf4f1ea, { pos: [s * 0.75, h + 0.006, -0.08] }));
+    g.add(box(0.07, 0.008, 0.14, 0x15161a, { pos: [s * 0.55, h + 0.004, 0.02], rough: 0.3 }));     // phone
+    g.add(cyl(0.035, 0.05, 0.24, 0xe9e4da, { pos: [s * (len / 2 - 0.18), h + 0.12, -0.02], seg: 14, rough: 0.4 }));   // ceramic lamp
+    g.add(cyl(0.09, 0.12, 0.13, mat(0xf2e8d2, { emissive: 0xffd9a0, emissiveIntensity: 0.45 }), { pos: [s * (len / 2 - 0.18), h + 0.3, -0.02], seg: 18 }));
+  });
+  g.add(box(0.12, 0.04, 0.16, 0xb5653f, { pos: [-0.25, h + 0.02, 0] }));               // a few books lying flat
+  // wide framed print on the wall above
+  g.add(box(1.2, 0.6, 0.03, BLACK, { pos: [0, h + 0.65, -d / 2 + 0.015] }));
+  g.add(box(1.14, 0.54, 0.01, 0xeeeadf, { pos: [0, h + 0.65, -d / 2 + 0.035] }));
+  g.add(box(0.5, 0.06, 0.005, 0xb08a5c, { pos: [-0.2, h + 0.6, -d / 2 + 0.042] }));
+  g.add(box(0.3, 0.2, 0.005, 0x7c8a6a, { pos: [0.25, h + 0.7, -d / 2 + 0.042] }));
+  return g;
+}
+
+// Floor-to-ceiling oak library section: closed rattan doors below (kid-proof), open shelves of
+// books above. `bottom` > 0 makes a bridge section (e.g. over a door), with no doors.
+export function libraryShelf(w = 1.8, h = 2.7, bottom = 0) {
+  const g = G(), d = 0.3, o = mat(OAK, { rough: 0.55 }), rt = mat(RATTAN, { rough: 0.95 });
+  const H = h - bottom, y0 = bottom;
+  g.add(box(w, 0.03, d, o, { pos: [0, y0 + 0.015, 0] }));
+  g.add(box(w, 0.03, d, o, { pos: [0, h - 0.015, 0] }));
+  [-1, 1].forEach(s => g.add(box(0.03, H, d, o, { pos: [s * (w / 2 - 0.015), y0 + H / 2, 0] })));
+  g.add(box(w, H, 0.015, 0xe2d5bf, { pos: [0, y0 + H / 2, -d / 2 + 0.008] }));          // back panel
+  const cols = Math.max(1, Math.round(w / 0.6)), cw = w / cols;
+  for (let c = 1; c < cols; c++) g.add(box(0.025, H, d, o, { pos: [-w / 2 + c * cw, y0 + H / 2, 0] }));
+  let shelfYs = [];
+  if (bottom === 0) {
+    const cab = 0.75;
+    g.add(box(w - 0.04, cab - 0.05, d - 0.02, o, { pos: [0, cab / 2, 0] }));
+    for (let c = 0; c < cols; c++) g.add(box(cw - 0.05, cab - 0.12, 0.01, rt, { pos: [-w / 2 + (c + 0.5) * cw, cab / 2, d / 2 + 0.002] }));
+    g.add(box(w, 0.03, d, o, { pos: [0, cab, 0] }));
+    for (let y = cab + 0.38; y < h - 0.2; y += 0.38) shelfYs.push(y);
+    shelfYs = [cab, ...shelfYs];
+  } else shelfYs = [bottom + 0.015];
+  shelfYs.forEach((y, si) => {
+    if (si > 0) g.add(box(w, 0.025, d, o, { pos: [0, y, 0] }));
+    for (let c = 0; c < cols; c++) {
+      let x = -w / 2 + c * cw + 0.04;
+      const end = -w / 2 + (c + 1) * cw - 0.05, seed = si * 7.3 + c * 3.1;
+      let k = 0;
+      while (x < end - 0.04) {
+        k++;
+        if ((k + si + c) % 9 === 0) { x += 0.12; continue; }                              // a gap now and then
+        const bw = 0.025 + Math.abs(Math.sin(x * 53.1 + seed)) * 0.035;
+        const bh = 0.2 + Math.abs(Math.cos(x * 31.7 + seed)) * 0.1;
+        const col = [0xe9e2d4, 0xc9b79c, 0xb5653f, 0x7c8a6a, 0x3b3c3e, 0x4a5868, 0xd8c3a0, 0x8a5a36][Math.floor(Math.abs(Math.sin(x * 97 + seed)) * 8) % 8];
+        g.add(box(bw, bh, 0.2, col, { pos: [x + bw / 2, y + 0.0125 + bh / 2, 0.02], cast: false }));
+        x += bw + 0.004;
+      }
+    }
+  });
+  return g;
+}
+
+// Small makeup table: oak top on slim black legs, one drawer, round LED mirror on the wall
+// above, a few bottles, and an upholstered round stool in front (+z).
+export function vanity(w = 0.9) {
+  const g = G(), d = 0.42, o = mat(OAK, { rough: 0.55 }), blk = mat(BLACK, { metal: 0.5, rough: 0.45 });
+  g.add(box(w, 0.035, d, o, { pos: [0, 0.75, 0] }));
+  g.add(box(w - 0.1, 0.12, d - 0.04, o, { pos: [0, 0.67, 0] }));                         // drawer
+  g.add(box(0.12, 0.012, 0.01, 0x8a6a3a, { pos: [0, 0.67, d / 2 - 0.015], metal: 0.6 }));
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => g.add(box(0.025, 0.73, 0.025, blk, { pos: [sx * (w / 2 - 0.04), 0.365, sz * (d / 2 - 0.04)] })));
+  // round mirror with a warm LED halo, on the wall
+  const mz = -d / 2 + 0.01;
+  const halo = cyl(0.34, 0.34, 0.01, mat(0xffffff, { emissive: 0xffe6c4, emissiveIntensity: 0.6 }), { pos: [0, 1.38, mz], seg: 40, cast: false });
+  halo.rotation.x = Math.PI / 2; g.add(halo);
+  const mirror = cyl(0.31, 0.31, 0.02, mat(0xd9e2e6, { metal: 0.9, rough: 0.05 }), { pos: [0, 1.38, mz + 0.012], seg: 40, cast: false });
+  mirror.rotation.x = Math.PI / 2; g.add(mirror);
+  [[-0.3, 0.1, 0xe9e4da], [-0.22, 0.07, 0xc9b79c], [-0.14, 0.12, 0xb5653f], [0.28, 0.05, 0xf4f1ea]].forEach(([x, hh, c]) =>
+    g.add(cyl(0.022, 0.022, hh, c, { pos: [x, 0.77 + hh / 2, -0.08], seg: 10, rough: 0.35 })));
+  g.add(box(0.22, 0.04, 0.16, RATTAN, { pos: [0.22, 0.79, -0.05] }));                    // small rattan tray
+  // stool
+  g.add(cyl(0.2, 0.2, 0.1, 0xc9b79c, { pos: [0, 0.45, 0.42], seg: 24, rough: 0.97 }));
+  g.add(cyl(0.02, 0.02, 0.4, blk, { pos: [0, 0.2, 0.42], seg: 8 }));
+  g.add(cyl(0.16, 0.16, 0.015, blk, { pos: [0, 0.008, 0.42], seg: 20 }));
+  return g;
+}

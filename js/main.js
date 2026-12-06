@@ -255,12 +255,35 @@ function furnish(L, floor0, floor1, labels, lights) {
 
   /* --- LANTAI 2 --- */
   const [mx, mz] = C(R.master), [b2x, b2z] = C(R.bed2), [b3x, b3z] = C(R.bed3), [hx, hz] = C(R.hall);
-  // master — bed headboard against the FRONT wall, so it never blocks the door (which is in the rear wall)
-  put(floor1, F.rug(2.4, 1.9, PAL.fabricSage), 1.7, R.master.z0 + 1.1, 0, FH);
-  put(floor1, F.bed(1.8, 2.0, PAL.fabricSand), 1.8, R.master.z0 + 1.05, 0, FH);
-  put(floor1, F.nightstand(), 0.65, R.master.z0 + 0.35, 0, FH);
-  put(floor1, F.nightstand(), 2.95, R.master.z0 + 0.35, 0, FH);
-  put(floor1, F.wardrobe(1.4, 2.2), 0.9, R.master.z1 - 0.32, Math.PI, FH);     // rear wall, left of the door
+  if (version === 'phase3') {
+    // master — bed headboard against the FRONT wall, so it never blocks the door (which is in the rear wall)
+    put(floor1, F.rug(2.4, 1.9, PAL.fabricSage), 1.7, R.master.z0 + 1.1, 0, FH);
+    put(floor1, F.bed(1.8, 2.0, PAL.fabricSand), 1.8, R.master.z0 + 1.05, 0, FH);
+    put(floor1, F.nightstand(), 0.65, R.master.z0 + 0.35, 0, FH);
+    put(floor1, F.nightstand(), 2.95, R.master.z0 + 0.35, 0, FH);
+    put(floor1, F.wardrobe(1.4, 2.2), 0.9, R.master.z1 - 0.32, Math.PI, FH);     // rear wall, left of the door
+  } else {
+    // MASTER — Warm Tropical Minimal. King bed with its head on the LEFT wall, so it faces the
+    // ensuite (KM/WC 1) door, not the facade; the storage/charging cabinet behind it is the
+    // headboard; no bedside cabinets. Library across the whole rear wall, bridging over the
+    // entry door; makeup table on the right wall beside the ensuite door, lit by the tall window.
+    const M = R.master, face = 0.065;
+    const libFront = M.z1 - face - 0.3;
+    const bz = (M.z0 + face + libFront) / 2;                       // bed centred between front wall and library
+    put(floor1, F.rug(2.3, 2.6, 0xcdb89a), 1.75, bz, 0, FH);
+    put(floor1, F.headboardCabinet(2.4), M.x0 + face + 0.15, bz, Math.PI / 2, FH);
+    put(floor1, F.kingBed(), M.x0 + face + 0.3 + 0.01 + 1.05, bz, Math.PI / 2, FH);
+    // library: left run up to the door, a bridge over the door, right run to the stairwell wall
+    const dA = 2.0 - 0.07, dB = 2.7 + 0.07, sx = L.ST.x0 - face;
+    put(floor1, F.libraryShelf(dA - face, 2.7), (face + dA) / 2, M.z1 - face - 0.15, Math.PI, FH);
+    put(floor1, F.libraryShelf(dB - dA, 2.7, 2.2), (dA + dB) / 2, M.z1 - face - 0.15, Math.PI, FH);
+    put(floor1, F.libraryShelf(sx - dB, 2.7), (dB + sx) / 2, M.z1 - face - 0.15, Math.PI, FH);
+    // makeup table on the right (ensuite) wall, past the ensuite door
+    put(floor1, F.vanity(0.9), M.x1 - face - 0.21, 4.85, -Math.PI / 2, FH);
+    // sheer linen curtains at the floor-to-ceiling window
+    put(floor1, F.sheerCurtain(0.35, 2.55), 2.68, M.z0 + face + 0.06, 0, FH);
+    put(floor1, F.sheerCurtain(0.3, 2.55), 3.75, M.z0 + face + 0.06, 0, FH);
+  }
   // KM/WC 1 (master ensuite)
   put(floor1, F.shower(0.85, 0.95), R.wc1.x1 - 0.5, R.wc1.z0 + 0.55, 0, FH);
   put(floor1, F.toilet(), R.wc1.x1 - 0.45, R.wc1.z1 - 0.5, Math.PI, FH);
@@ -327,7 +350,9 @@ function furnish(L, floor0, floor1, labels, lights) {
     [[2.4, R.living.z0 + 0.6], [1.2, R.dining.z1 - 0.6], [R.kitchen.x0 + 0.5, (R.kitchen.z0 + R.kitchen.z1) / 2]]
       .forEach(([x, z]) => put(floor0, F.ceilingLight(FH - 0.225), x, z));
   }
-  [[1.8, R.master.z0 + 1.1], [b2x, b2z], [b3x, b3z], [hx, hz]].forEach(([x, z]) => put(floor1, F.pendant(0.5), x, z, 0, 2 * FH - 0.06));
+  const f1Pend = version === 'phase3' ? [[1.8, R.master.z0 + 1.1]] : [];
+  if (version !== 'phase3') [[1.75, mz], [3.2, R.master.z0 + 0.7]].forEach(([x, z]) => put(floor1, F.ceilingLight(FH - 0.01), x, z, 0, FH));   // master downlights
+  [...f1Pend, [b2x, b2z], [b3x, b3z], [hx, hz]].forEach(([x, z]) => put(floor1, F.pendant(0.5), x, z, 0, 2 * FH - 0.06));
   lampAt(floor0, lx, 2.5, lz); lampAt(floor0, dx, 2.5, dz); lampAt(floor0, kx, 2.5, kz);
   lampAt(floor1, mx, FH + 2.4, R.master.z0 + 1.2); lampAt(floor1, b2x, FH + 2.4, b2z); lampAt(floor1, b3x, FH + 2.4, b3z);
   lampAt(floor1, hx, FH + 2.4, hz);
