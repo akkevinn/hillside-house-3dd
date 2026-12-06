@@ -88,12 +88,12 @@ tex.speckle.repeat.set(1.5, 1.5); tex.roof.repeat.set(4, 1); tex.porchTile.repea
 const params = { ...DEFAULTS };
 let model = null;
 const VERSIONS = [
-  { id: 'default', name: 'Default' },
-  { id: 'gym', name: 'Phase 1' },
+  { id: 'default', name: 'Phase 1' },   // the current plan (was "Default")
   { id: 'phase2', name: 'Phase 2' },
   { id: 'phase3', name: 'Phase 3' },
 ];
-// 'newborn' is archived: kept in code (furnish branch) but hidden from the selector.
+// 'newborn' and the old Phase 1 ('gym': gym + nursery upstairs) are archived: kept in code
+// (furnish branches) but hidden from the selector.
 let version = 'default';
 const gymLike = v => v === 'gym' || v === 'newborn' || v === 'phase2';   // versions with the 2F gym/office
 const $ = id => document.getElementById(id);
@@ -118,15 +118,16 @@ function furnish(L, floor0, floor1, labels, lights) {
   const lampAt = (parent, x, y, z, color = 0xffe1b0, dist = 6) => { const p = new THREE.PointLight(color, 0, dist, 2); p.position.set(x, y, z); parent.add(p); lights.push(p); };
 
   /* --- LANTAI 1 --- */
-  // living — L-shaped sectional facing the TV: a long arm faces the TV (on the solid left
-  // wall) and a short return arm runs along the living/dining edge; TV centred on the wall.
-  // Both arms clear the entry door (front) and the powder-room door (right) to walk through.
+  // living — no TV (no screens in the living area, for the kids) and no indoor plants for
+  // now. An L-sofa with a rug + coffee table sits in the CENTRE of the open living/dining
+  // space, away from the entry door and the powder-room door; the strip along the right
+  // (entry -> stair foot) and the way to the backyard door stay clear.
   let [lx, lz] = C(R.living);
-  put(floor0, F.rug(2.2, 1.8, PAL.fabricSand), 1.55, lz + 0.2);
-  put(floor0, F.tvWall(1.4), R.living.x0 + 0.16, lz + 0.1, Math.PI / 2);             // centred on the left wall, faces +x
-  put(floor0, F.sofa(1.4, PAL.fabricBlue), R.living.x1 - 0.95, lz - 0.05, -Math.PI / 2); // long arm, faces -x toward TV (pulled forward)
-  put(floor0, F.sofa(1.15, PAL.fabricBlue), 1.38, R.living.z1 - 0.4, Math.PI);           // return arm pushed back to the wall, meets the long arm at its rear corner
-  put(floor0, F.plant(1.5), R.living.x0 + 0.35, R.living.z0 + 0.35);                     // front-left corner, clear of the TV and the stair approach
+  const sz = R.living.z1 + 0.65;                                                          // main sofa line, mid-room
+  put(floor0, F.rug(2.4, 2.0, PAL.fabricSand), 1.65, sz - 1.05);
+  put(floor0, F.sofa(1.8, PAL.fabricBlue), 1.7, sz, Math.PI);                             // main sofa, faces the front
+  put(floor0, F.sofa(1.15, PAL.fabricBlue), 0.55, sz - 0.5 - 0.6, Math.PI / 2);           // return arm on the left, faces in
+  put(floor0, F.coffeeTable(), 1.75, sz - 1.1, 0);
   // dining — round table (default); in "New Born Baby" the table is removed and the space
   // becomes a temporary sleeping area for mother + baby (husband uses the sofa as a sofa bed)
   let [dx, dz] = C(R.dining);
@@ -139,10 +140,9 @@ function furnish(L, floor0, floor1, labels, lights) {
     put(floor0, F.bed(0.95, 2.0, PAL.fabricSand), R.dining.x0 + 1.0, R.dining.z0 + 1.05, Math.PI / 2);  // mother's single bed, headboard to wall
     put(floor0, F.crib(), R.dining.x0 + 0.66, R.dining.z0 - 0.1, Math.PI / 2);                          // crib tucked against the wall, just in front of the bed
     put(floor0, F.nightstand(), R.dining.x0 + 0.35, R.dining.z0 + 1.95, 0);                             // bedside, clear of the backyard door
-  } else {
-    put(floor0, F.roundDiningSet(4), dx, dz);
-    put(floor0, F.plant(1.3), R.dining.x0 + 0.45, R.dining.z1 - 0.5);
   }
+  // default / Phase 1: no indoor dining table any more — the family eats at the table in the
+  // backyard, so the old dining zone is open space around the centred sofa
   // toilet
   put(floor0, F.toilet(), R.toilet.x1 - 0.25, R.toilet.z1 - 0.4, -Math.PI / 2);
   put(floor0, F.basin(), R.toilet.x0 + 0.45, R.toilet.z1 - 0.3, Math.PI);   // back wall, clear of the door
@@ -253,11 +253,9 @@ function furnish(L, floor0, floor1, labels, lights) {
     put(floor1, F.rug(2.2, 2.0, PAL.fabricSage), px, R.play.z0 + 3.5, 0, FH);
     put(floor1, F.pcTower(), R.play.x1 - 0.5, R.play.z0 + 2.3, 0, FH);                           // game station
     put(floor1, F.wardrobe(1.5, 2.0), R.play.x1 - 0.3, R.play.z0 + 0.95, -Math.PI / 2, FH);       // wardrobe in the sharing area (front corner)
-    put(floor1, F.plant(1.4), R.play.x0 + 0.5, R.play.z0 + 0.8, 0, FH);
     // glass-floor lounge over the Taman (rear of the open play) — light armchairs so the floor reads
     put(floor1, F.armchair(PAL.fabricSand), R.glass.x0 + 0.85, R.glass.z0 + 0.95, Math.PI / 4, FH);
     put(floor1, F.armchair(PAL.fabricBlue), R.glass.x1 - 0.85, R.glass.z1 - 0.95, -Math.PI * 0.75, FH);
-    put(floor1, F.plant(1.3), R.glass.x1 - 0.42, R.glass.z0 + 0.55, 0, FH);
   } else if (gymLike(version)) {
     // KAMAR TIDUR 2 → home gym + work corner
     put(floor1, F.desk(), R.bed2.x0 + 0.4, R.bed2.z1 - 0.7, Math.PI / 2, FH);          // work corner (back-left)
@@ -271,7 +269,6 @@ function furnish(L, floor0, floor1, labels, lights) {
     // KAMAR TIDUR 3 → nursery (crib only in "Gym & Office"; in "New Born Baby" it's moved downstairs)
     put(floor1, F.wardrobe(1.0, 1.7), R.bed3.x0 + 0.32, R.bed3.z0 + 1.0, Math.PI / 2, FH);
     put(floor1, F.rug(1.4, 1.3, PAL.fabricSage), R.bed3.x0 + 1.05, R.bed3.z0 + 1.5, 0, FH);
-    put(floor1, F.plant(1.0), R.bed3.x1 - 0.35, R.bed3.z0 + 0.45, 0, FH);
     if (version === 'gym' || version === 'phase2') put(floor1, F.crib(), R.bed3.x1 - 0.55, R.bed3.z1 - 0.9, 0, FH);
   } else {
     // default — two bedrooms
@@ -281,8 +278,6 @@ function furnish(L, floor0, floor1, labels, lights) {
     put(floor1, F.bed(1.2, 2.0, PAL.fabricSand), R.bed3.x1 - 1.0, R.bed3.z0 + 1.25, -Math.PI / 2, FH);
     put(floor1, F.desk(), R.bed3.x0 + 0.36, R.bed3.z1 - 0.6, Math.PI / 2, FH);
   }
-  // landing greenery
-  put(floor1, F.plant(1.3), R.hall.x0 + 0.45, R.hall.z0 + 0.5, 0, FH);
 
   /* pendants + lamps */
   [[lx, lz], [dx, dz], [kx, kz]].forEach(([x, z]) => put(floor0, F.pendant(0.6), x, z, 0, FH - 0.06));
@@ -296,7 +291,8 @@ function furnish(L, floor0, floor1, labels, lights) {
   const gymVer = gymLike(version) || version === 'phase3';
   const b2Label = gymVer ? 'Gym & Kerja' : 'Kamar Tidur 2';
   const b3Label = gymVer ? 'Kamar Bayi' : 'Kamar Tidur 3';
-  const diningLabel = version === 'newborn' ? 'Kamar Ibu & Bayi' : 'Ruang Makan';
+  const diningLabel = version === 'newborn' ? 'Kamar Ibu & Bayi'
+    : (version === 'phase2' || version === 'phase3') ? 'Ruang Makan' : 'Ruang Keluarga';
   const backyardLab = (version === 'phase2' || version === 'phase3')
     ? [['Kamar', 1.0, 12.0, 1.6], ['Shower', 1.9, 13.9, 1.55], ['Gudang', 1.1, 15.0, 1.55],
        ['Laundry', 4.3, 11.5, 1.55], ['Taman', 3.6, 13.0, 1.6]]
@@ -358,7 +354,7 @@ function updateLegend() {
   else if (version === 'gym')
     s = 'Lantai 1: carport · ruang tamu · ruang makan · dapur · toilet · backyard &nbsp;|&nbsp; Lantai 2: kamar utama · gym &amp; kerja · kamar bayi · 2 KM/WC';
   else
-    s = 'Lantai 1: carport · ruang tamu · ruang makan · dapur · toilet · backyard &nbsp;|&nbsp; Lantai 2: 3 kamar tidur · 2 KM/WC';
+    s = 'Lantai 1: carport · ruang tamu &amp; keluarga · dapur · toilet · gudang bawah tangga · backyard beratap (laundry · meja makan · jemuran) &nbsp;|&nbsp; Lantai 2: 3 kamar tidur · 2 KM/WC';
   $('legend').innerHTML = s;
 }
 
