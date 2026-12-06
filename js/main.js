@@ -207,8 +207,9 @@ function furnish(L, floor0, floor1, labels, lights) {
     put(floor0, F.washer(), W_ - 0.4, zW + 0.32, 0);
     put(floor0, F.wallShelf(0.85, 1.5), W_ - 0.45, zW + 0.13, 0);
     put(floor0, F.utilitySink(), 3.75, zW + 0.22, 0);
-    put(floor0, F.laundryBasket(), yi - 0.24, zW + 1.0, 0);
-    put(floor0, F.laundryBasket(0xc29a6a), yi - 0.24, zW + 1.45, 0.4);
+    // baskets along the side wall, clear of the washer's door swing
+    put(floor0, F.laundryBasket(), yi - 0.24, zW + 1.4, 0);
+    put(floor0, F.laundryBasket(0xc29a6a), yi - 0.24, zW + 1.85, 0.4);
     // dining, as in the render: table end against the wall under the window, two chairs per side
     put(floor0, F.sideDiningSet(1.1, 0.8), 2.6, zW + 0.05 + 0.55, 0);
     // slim steel storage rack on the other side wall, past the door swing

@@ -222,8 +222,9 @@ export function kitchenLinear(len = 2.4, { sinkAt = 0.35, stoveAt = 0.72, sinkW 
 export function washer() {
   const g = G();
   g.add(box(0.62, 0.85, 0.6, 0xeef0f2, { pos: [0, 0.42, 0], rough: 0.4, metal: 0.2 }));
-  g.add(cyl(0.18, 0.18, 0.03, 0x2a2c2f, { pos: [0, 0.5, 0.31], seg: 24, rough: 0.2 }));
-  g.add(cyl(0.13, 0.13, 0.04, 0x6fa0c0, { pos: [0, 0.5, 0.32], seg: 24, rough: 0.05, metal: 0.3, opacity: 0.5 }));
+  // round door on the FRONT face: cylinders are y-axis by default, so turn them to face +z
+  const ring = cyl(0.18, 0.18, 0.03, 0x2a2c2f, { pos: [0, 0.5, 0.31], seg: 24, rough: 0.2 }); ring.rotation.x = Math.PI / 2; g.add(ring);
+  const win = cyl(0.13, 0.13, 0.04, 0x6fa0c0, { pos: [0, 0.5, 0.32], seg: 24, rough: 0.05, metal: 0.3, opacity: 0.5 }); win.rotation.x = Math.PI / 2; g.add(win);
   return g;
 }
 
