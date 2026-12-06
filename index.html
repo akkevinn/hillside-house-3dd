@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rumah 5 × 15.4 m — 3D Interior</title>
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
   <script type="importmap">
   {
     "imports": {
@@ -37,6 +37,11 @@
         <button id="vSide">Side</button>
         <button id="vStreet">Street</button>
       </div>
+    </div>
+
+    <div class="group">
+      <div class="lbl">Budget</div>
+      <button id="buyBtn" class="wide" aria-expanded="false" aria-controls="buylist">Buy list · first Rp 60 jt</button>
     </div>
 
     <div class="group">
@@ -78,6 +83,18 @@
       <button id="fpExit" type="button">Exit</button>
     </span>
   </div>
+
+  <aside id="buylist" hidden aria-label="Phase 1 buy list">
+    <div class="bl-head">
+      <div class="title">Phase 1 buy list<span>2026 estimates · Rupiah</span></div>
+      <button class="bl-close" aria-label="Close buy list" title="Close">✕</button>
+    </div>
+    <div class="bl-tabs" role="tablist">
+      <button data-tab="first" role="tab">First Rp 60 jt</button>
+      <button data-tab="full" role="tab">Full list</button>
+    </div>
+    <div class="bl-body"></div>
+  </aside>
 
   <div id="legend">
     Lantai 1: carport · ruang tamu · ruang makan · dapur · toilet · backyard

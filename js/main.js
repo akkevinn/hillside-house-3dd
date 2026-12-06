@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+import { initBuyList } from './buylist.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { buildHouse, computeLayout, DEFAULTS } from './house.js';
@@ -669,6 +670,7 @@ const aoBox = $('ao');
 if (aoBox) { aoBox.disabled = !composer; aoBox.checked = !!composer; aoBox.onchange = e => aoEnabled = e.target.checked; }
 
 addEventListener('resize', resize); resize();
+initBuyList();   // Budget → Buy list drawer (hidden until the button is pressed)
 
 const clock = new THREE.Clock();
 function tick() {
