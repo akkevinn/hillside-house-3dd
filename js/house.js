@@ -145,7 +145,7 @@ function ceiling(group, x0, x1, z0, z1, y) {
 // box corners it wraps -> where its back ray meets the box. 11 treads + the landing = 12 risers
 // of 0.25 m (plan: "+0.25"). Open steel frame like the real stair (white square tube, dark
 // treads); the treads over the right side are closed underneath as a custom storage cabinet,
-// entirely under the stair, with its door on the free side beside the stair foot.
+// entirely under the stair, with a pair of doors facing the kitchen (fridge stands 0.6 m away).
 function buildWinderStair(group, L, FH) {
   const S = L.ST, C = { x: S.cx, z: S.cz };
   const R = { x0: S.x0, x1: S.x1 - T / 2, z0: S.z0 + T / 2, z1: S.z1 };
@@ -194,12 +194,13 @@ function buildWinderStair(group, L, FH) {
   }
   post(C, 0, FH + 0.95, 0.06);                                                // centre newel
 
-  // storage door: on the cabinet's LEFT face (the line x = cx under the top treads), opening
-  // onto the free floor wedge beside the foot of the stair. The kitchen side stays clear for
-  // the fridge, which stands right behind the cabinet.
-  const dz0 = C.z + 0.14, dz1 = R.z1 - 0.1, dxf = C.x - 0.02;
-  group.add(box(0.03, 2.0, dz1 - dz0, mat(0xd9cdb8, { rough: 0.6 }), { pos: [dxf, 1.02, (dz0 + dz1) / 2] }));
-  group.add(box(0.025, 0.04, 0.12, mat(0x2b2d30, { metal: 0.5 }), { pos: [dxf - 0.03, 1.02, dz1 - 0.1] }));   // handle
+  // storage door: a pair of narrow doors on the cabinet's kitchen-side face (z = back of the
+  // stair box), facing the fridge across a 0.6 m gap; each leaf swings < 0.4 m
+  const dx0 = C.x + 0.1, dx1 = R.x1 - 0.06, dzf = R.z1 + 0.02, dm = (dx0 + dx1) / 2;
+  const leaf = mat(0xd9cdb8, { rough: 0.6 }), knob = mat(0x2b2d30, { metal: 0.5 });
+  group.add(box(dm - dx0 - 0.005, 2.0, 0.03, leaf, { pos: [(dx0 + dm) / 2, 1.02, dzf] }));
+  group.add(box(dx1 - dm - 0.005, 2.0, 0.03, leaf, { pos: [(dm + dx1) / 2, 1.02, dzf] }));
+  [dm - 0.05, dm + 0.05].forEach(x => group.add(box(0.025, 0.14, 0.025, knob, { pos: [x, 1.02, dzf + 0.03] })));
 
   // handrails on the open edges: down the left side (to the living/dining) and along the back
   // over the kitchen. Rail = 0.9 m above the tread at each frame post, with balusters.

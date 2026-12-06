@@ -196,7 +196,7 @@ export function kitchen() {
 }
 
 // Linear kitchen run along local +X, depth 0.6, opening toward -Z (back at +Z, put against wall).
-export function kitchenLinear(len = 2.4, { sinkAt = 0.35, stoveAt = 0.72 } = {}) {
+export function kitchenLinear(len = 2.4, { sinkAt = 0.35, stoveAt = 0.72, sinkW = 0.46, stoveW = 0.55 } = {}) {
   const g = G();
   const ctH = 0.9, ctD = 0.6;
   const counterMat = mat(0x2b2e33, { rough: 0.35, metal: 0.1 });
@@ -207,15 +207,15 @@ export function kitchenLinear(len = 2.4, { sinkAt = 0.35, stoveAt = 0.72 } = {})
   g.add(box(len, 0.5, 0.02, mat(0xeceae3, { rough: 0.4 }), { pos: [0, ctH + 0.27, 0.29] }));   // backsplash
   // sink
   const sx = -len / 2 + sinkAt * len;
-  g.add(box(0.46, 0.05, 0.36, PAL.steel, { pos: [sx, ctH + 0.006, -0.03], metal: 0.85, rough: 0.25 }));
-  g.add(box(0.4, 0.1, 0.3, 0x111316, { pos: [sx, ctH - 0.05, -0.03] }));
+  g.add(box(sinkW, 0.05, 0.36, PAL.steel, { pos: [sx, ctH + 0.006, -0.03], metal: 0.85, rough: 0.25 }));
+  g.add(box(sinkW - 0.06, 0.1, 0.3, 0x111316, { pos: [sx, ctH - 0.05, -0.03] }));
   g.add(cyl(0.018, 0.018, 0.26, PAL.steel, { pos: [sx, ctH + 0.15, 0.12], metal: 0.9, rough: 0.2 }));
   // stove
   const vx = -len / 2 + stoveAt * len;
-  g.add(box(0.55, 0.03, 0.5, 0x121417, { pos: [vx, ctH + 0.02, -0.02], rough: 0.25, metal: 0.2 }));
+  g.add(box(stoveW, 0.03, 0.5, 0x121417, { pos: [vx, ctH + 0.02, -0.02], rough: 0.25, metal: 0.2 }));
   [[-0.12, -0.12], [0.12, -0.12], [-0.12, 0.12], [0.12, 0.12]].forEach(p =>
     g.add(cyl(0.07, 0.07, 0.015, 0x26292d, { pos: [vx + p[0], ctH + 0.04, -0.02 + p[1]], seg: 16 })));
-  g.add(box(0.6, 0.18, 0.42, PAL.steel, { pos: [vx, 1.62, 0.05], metal: 0.6, rough: 0.35 })); // hood
+  g.add(box(stoveW + 0.05, 0.18, 0.42, PAL.steel, { pos: [vx, 1.62, 0.05], metal: 0.6, rough: 0.35 })); // hood
   return g;
 }
 
