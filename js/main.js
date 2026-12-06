@@ -139,17 +139,18 @@ function furnish(L, floor0, floor1, labels, lights) {
     // doors (framed family photos on top) under a botanical print and two floating shelves; black
     // floor lamp; sheer linen curtains at the front window. No TV, no indoor plants.
     // sofa in a DARK charcoal performance fabric — easy to keep clean with small kids
-    const sz = R.living.z1 + 0.65, sx = 2.2, oat = 0x3b3c3e;
-    put(floor0, F.roundRug(1.1), 2.2, sz - 1.05);
+    // sofa group pushed toward the LEFT wall (away from the kitchen side), return arm against the wall
+    const sz = R.living.z1 + 0.65, sx = 1.7, oat = 0x3b3c3e;
+    put(floor0, F.roundRug(1.1), 1.7, sz - 1.05);
     put(floor0, F.sofa(1.8, oat, 0x48494b), sx, sz, Math.PI);                                       // main sofa, faces the front
-    put(floor0, F.sofa(1.15, oat, 0x48494b), 1.05, sz - 1.1, Math.PI / 2);                          // return arm, faces in
+    put(floor0, F.sofa(1.15, oat, 0x48494b), 0.55, sz - 1.1, Math.PI / 2);                          // return arm, faces in
     [[sx - 0.55, sz + 0.28, 0xd9cdb8], [sx + 0.05, sz + 0.28, 0xb5653f], [sx + 0.55, sz + 0.28, 0x6b7a4a]]
       .forEach(([x, z, c]) => put(floor0, F.box(0.4, 0.38, 0.12, c), x, z, 0, 0.66));     // throw pillows
-    put(floor0, F.box(0.12, 0.38, 0.4, 0xb5653f), 0.73, sz - 1.4, 0, 0.66);
-    put(floor0, F.oakCoffeeTable(), 2.35, sz - 1.1);
-    put(floor0, F.floorLamp(), 0.85, sz - 0.05, Math.PI / 2);
-    put(floor0, F.rattanSideboard(1.4), 0.065 + 0.2, R.living.z0 + 0.95, Math.PI / 2);
-    put(floor0, F.wallDecor(), 0.07, R.living.z0 + 0.95, Math.PI / 2);
+    put(floor0, F.box(0.12, 0.38, 0.4, 0xb5653f), 0.23, sz - 1.4, 0, 0.66);
+    put(floor0, F.oakCoffeeTable(), 1.85, sz - 1.1);
+    put(floor0, F.floorLamp(), 0.4, sz - 0.05, Math.PI / 2);
+    put(floor0, F.rattanSideboard(1.3), 0.065 + 0.2, R.living.z0 + 0.75, Math.PI / 2);   // ends just before the sofa's return arm
+    put(floor0, F.wallDecor(), 0.07, R.living.z0 + 0.75, Math.PI / 2);
     const cz = R.living.z0 + 0.065 + 0.04;                                                 // just inside the front wall
     put(floor0, F.sheerCurtain(0.4), 0.95, cz, 0);
     put(floor0, F.sheerCurtain(0.4), 2.2, cz, 0);
@@ -322,7 +323,7 @@ function furnish(L, floor0, floor1, labels, lights) {
   if (version === 'phase3') [[lx, lz], [dx, dz], [kx, kz]].forEach(([x, z]) => put(floor0, F.pendant(0.6), x, z, 0, FH - 0.06));
   else {
     // one rattan pendant over the sofa + round downlights (no black cone pendants)
-    put(floor0, F.rattanPendant(FH - 0.225, 0.6), 2.3, R.living.z1 - 0.45);
+    put(floor0, F.rattanPendant(FH - 0.225, 0.6), 1.8, R.living.z1 - 0.45);
     [[2.4, R.living.z0 + 0.6], [1.2, R.dining.z1 - 0.6], [R.kitchen.x0 + 0.5, (R.kitchen.z0 + R.kitchen.z1) / 2]]
       .forEach(([x, z]) => put(floor0, F.ceilingLight(FH - 0.225), x, z));
   }
