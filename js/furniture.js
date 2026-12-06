@@ -70,7 +70,7 @@ export function rug(w, d, color) {
 }
 
 /* ----------------------------------------------------------------- sofa */
-export function sofa(len = 2.2, color = PAL.fabricBlue) {
+export function sofa(len = 2.2, color = PAL.fabricBlue, cushion = PAL.cream) {
   const g = G();
   const depth = 0.95, seatH = 0.42, armW = 0.18;
   g.add(box(len, 0.16, depth, color, { pos: [0, 0.20, 0], rough: 0.95 }));            // base
@@ -81,8 +81,8 @@ export function sofa(len = 2.2, color = PAL.fabricBlue) {
   const sw = (len - armW * 2) / seats;
   for (let i = 0; i < seats; i++) {
     const x = -len / 2 + armW + sw * (i + 0.5);
-    g.add(box(sw - 0.04, 0.16, depth - 0.22, PAL.cream, { pos: [x, 0.36, 0.05], rough: 0.95 })); // cushion
-    g.add(box(sw - 0.06, 0.36, 0.12, PAL.cream, { pos: [x, 0.55, -depth / 2 + 0.2], rough: 0.95 })); // back pillow
+    g.add(box(sw - 0.04, 0.16, depth - 0.22, cushion, { pos: [x, 0.36, 0.05], rough: 0.95 })); // cushion
+    g.add(box(sw - 0.06, 0.36, 0.12, cushion, { pos: [x, 0.55, -depth / 2 + 0.2], rough: 0.95 })); // back pillow
   }
   // little feet
   [[-len/2+0.1,0.07,depth/2-0.1],[len/2-0.1,0.07,depth/2-0.1],[-len/2+0.1,0.07,-depth/2+0.1],[len/2-0.1,0.07,-depth/2+0.1]]
@@ -855,16 +855,18 @@ export function rattanPendant(ceilY = 2.98, drop = 0.75) {
   return g;
 }
 
-// Low light-oak sideboard with woven rattan door fronts; picture books + toy baskets on top.
+// Low light-oak sideboard with woven rattan door fronts; framed family photos on top.
 export function rattanSideboard(len = 1.4) {
   const g = G(), d = 0.4, h = 0.7, o = mat(OAK, { rough: 0.55 }), rt = mat(RATTAN, { rough: 0.95 });
   g.add(box(len, h - 0.12, d, o, { pos: [0, 0.12 + (h - 0.12) / 2, 0] }));
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => g.add(box(0.04, 0.12, 0.04, o, { pos: [sx * (len / 2 - 0.05), 0.06, sz * (d / 2 - 0.05)] })));
   const n = Math.round(len / 0.35), dw = len / n;
   for (let i = 0; i < n; i++) g.add(box(dw - 0.03, h - 0.2, 0.01, rt, { pos: [-len / 2 + dw * (i + 0.5), 0.12 + (h - 0.12) / 2, d / 2 + 0.005] }));
-  [[0xd1584a, 0.24], [0x5b8fb9, 0.2], [0xf0c34e, 0.22], [0x6b9c5a, 0.18]].forEach(([c, hh], i) =>
-    g.add(box(0.03, hh, 0.18, c, { pos: [-len / 2 + 0.15 + i * 0.035, h + hh / 2, 0] })));
-  [len / 2 - 0.25, len / 2 - 0.6].forEach(x => g.add(cyl(0.13, 0.11, 0.2, RATTAN, { pos: [x, h + 0.1, 0], seg: 16, rough: 0.95 })));
+  // on top: a row of framed family photos (no books), slightly angled, black and oak frames
+  [[-0.45, 0.22, 0.28, BLACK], [-0.12, 0.3, 0.22, OAK], [0.18, 0.18, 0.24, BLACK], [0.45, 0.26, 0.2, OAK]].forEach(([x, hh, ww, fc], i) => {
+    const f = G(box(ww, hh, 0.02, fc, { pos: [0, hh / 2, 0] }), box(ww - 0.04, hh - 0.04, 0.005, [0xd9c7a8, 0xa9b7c2, 0xc9a48a, 0xb8c4a8][i], { pos: [0, hh / 2, 0.012] }));
+    f.position.set(x * len / 1.4, h, 0.02 - (i % 2) * 0.06); f.rotation.x = -0.12; f.rotation.y = (i % 2 ? 0.15 : -0.1); g.add(f);
+  });
   return g;
 }
 

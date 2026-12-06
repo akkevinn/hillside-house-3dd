@@ -134,15 +134,16 @@ function furnish(L, floor0, floor1, labels, lights) {
     put(floor0, F.plant(1.5), R.living.x0 + 0.35, R.living.z0 + 0.35);
   } else {
     // Warm Tropical Minimal — the agreed living-room design (the Gemini renders are made from
-    // screenshots of exactly this): oatmeal-linen L-sofa in the middle of the room, round jute
+    // screenshots of exactly this): dark charcoal L-sofa in the middle of the room, round jute
     // rug, light-oak coffee table, rattan pendant; on the left wall an oak sideboard with rattan
-    // doors (kids' books + toy baskets) under a botanical print and two floating shelves; black
+    // doors (framed family photos on top) under a botanical print and two floating shelves; black
     // floor lamp; sheer linen curtains at the front window. No TV, no indoor plants.
-    const sz = R.living.z1 + 0.65, sx = 2.2, oat = 0xd9cdb8;
+    // sofa in a DARK charcoal performance fabric — easy to keep clean with small kids
+    const sz = R.living.z1 + 0.65, sx = 2.2, oat = 0x3b3c3e;
     put(floor0, F.roundRug(1.1), 2.2, sz - 1.05);
-    put(floor0, F.sofa(1.8, oat), sx, sz, Math.PI);                                       // main sofa, faces the front
-    put(floor0, F.sofa(1.15, oat), 1.05, sz - 1.1, Math.PI / 2);                          // return arm, faces in
-    [[sx - 0.55, sz + 0.28, 0x6b7a4a], [sx + 0.05, sz + 0.28, 0xb5653f], [sx + 0.55, sz + 0.28, 0x6b7a4a]]
+    put(floor0, F.sofa(1.8, oat, 0x48494b), sx, sz, Math.PI);                                       // main sofa, faces the front
+    put(floor0, F.sofa(1.15, oat, 0x48494b), 1.05, sz - 1.1, Math.PI / 2);                          // return arm, faces in
+    [[sx - 0.55, sz + 0.28, 0xd9cdb8], [sx + 0.05, sz + 0.28, 0xb5653f], [sx + 0.55, sz + 0.28, 0x6b7a4a]]
       .forEach(([x, z, c]) => put(floor0, F.box(0.4, 0.38, 0.12, c), x, z, 0, 0.66));     // throw pillows
     put(floor0, F.box(0.12, 0.38, 0.4, 0xb5653f), 0.73, sz - 1.4, 0, 0.66);
     put(floor0, F.oakCoffeeTable(), 2.35, sz - 1.1);
