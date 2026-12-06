@@ -492,22 +492,22 @@ export function canopy(w = 2.6, d = 2.2, h = 2.2, color = 0xdacbab) {
 }
 
 // Jemuran — clothesline between two posts, with a few hanging clothes.
-export function jemuran(w = 2.2, h = 1.6, { wheels = false } = {}) {
+export function jemuran(w = 2.2, h = 1.6, { wheels = false, half = 0.18 } = {}) {   // half = line spacing from the centre
   const g = G();
   const post = mat(0xb8bdc2, { metal: 0.4, rough: 0.5 });
   g.add(cyl(0.03, 0.03, h, post, { pos: [-w / 2, h / 2, 0], seg: 8 }));
   g.add(cyl(0.03, 0.03, h, post, { pos: [w / 2, h / 2, 0], seg: 8 }));
-  g.add(box(0.05, 0.05, 0.5, post, { pos: [-w / 2, h, 0] }));
-  g.add(box(0.05, 0.05, 0.5, post, { pos: [w / 2, h, 0] }));
+  g.add(box(0.05, 0.05, 2 * half + 0.14, post, { pos: [-w / 2, h, 0] }));
+  g.add(box(0.05, 0.05, 2 * half + 0.14, post, { pos: [w / 2, h, 0] }));
   const lineMat = mat(0xeeeeee, { rough: 0.8 });
-  [-0.18, 0, 0.18].forEach(dz => [h - 0.04, h - 0.22].forEach(yy => {
+  [-half, 0, half].forEach(dz => [h - 0.04, h - 0.22].forEach(yy => {
     const l = cyl(0.006, 0.006, w, lineMat, { seg: 4, cast: false });
     l.rotation.z = Math.PI / 2; l.position.set(0, yy, dz); g.add(l);
   }));
   const cols = [0x6fa0c0, 0xd98c6a, 0xeae4d8, 0x7c8a6a];
   [-0.6, -0.1, 0.4, 0.85].forEach((x, i) => {
     const c = box(0.42, 0.55, 0.02, mat(cols[i % 4], { rough: 0.95, side: THREE.DoubleSide }));
-    c.position.set(x, h - 0.32, ((i % 3) - 1) * 0.18); g.add(c);
+    c.position.set(x, h - 0.32, ((i % 3) - 1) * half); g.add(c);
   });
   if (!wheels) return g;
   // on lockable castors: a foot bar under each end with two wheels, so it can be rolled
@@ -515,8 +515,8 @@ export function jemuran(w = 2.2, h = 1.6, { wheels = false } = {}) {
   const o = G(); g.position.y = 0.075; o.add(g);
   const foot = mat(0x1d1f22, { metal: 0.5, rough: 0.45 }), tyre = mat(0x141414, { rough: 0.8 });
   [-w / 2, w / 2].forEach(x => {
-    o.add(box(0.05, 0.03, 0.56, foot, { pos: [x, 0.075, 0] }));
-    [-0.24, 0.24].forEach(z => { const wh = cyl(0.035, 0.035, 0.025, tyre, { pos: [x, 0.035, z], seg: 14 }); wh.rotation.z = Math.PI / 2; o.add(wh); });
+    o.add(box(0.05, 0.03, 2 * half + 0.2, foot, { pos: [x, 0.075, 0] }));
+    [-(half + 0.06), half + 0.06].forEach(z => { const wh = cyl(0.035, 0.035, 0.025, tyre, { pos: [x, 0.035, z], seg: 14 }); wh.rotation.z = Math.PI / 2; o.add(wh); });
   });
   return o;
 }

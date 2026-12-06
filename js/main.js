@@ -241,12 +241,14 @@ function furnish(L, floor0, floor1, labels, lights) {
     put(floor0, F.sideDiningSet(1.1, 0.8), 2.6, zW + 0.05 + 0.55, 0);
     // slim steel storage rack on the other side wall, past the door swing
     put(floor0, F.steelRack(0.9, 1.8, 0.4), 0.065 + 0.21, zW + 1.6, Math.PI / 2);
-    // jemuran: long stainless drying rack in the open strip, parallel to the slanted back wall
-    const bRot = Math.atan2(L.zBL - L.zBR, L.W);
-    put(floor0, F.jemuran(3.4, 1.6, { wheels: true }), W_ / 2, (L.zBL + L.zBR) / 2 - 0.065 - 0.3, bRot);   // rolls under the roof when it rains
-    // the two snake plants stand in the same sunny strip, beside the jemuran's left end
+    // jemuran: long, slim stainless drying rack on castors, parallel to the slanted back wall.
+    // Home: under the 40 cm open VOID by the back wall (shown). Away: rolled 40 cm forward under
+    // the SKYLIGHT band (sun, no rain). Lines 12 cm apart so they fit inside one 40 cm band.
+    const bRot = Math.atan2(L.zBL - L.zBR, L.W), voidD = 0.075 + 0.2;
+    put(floor0, F.jemuran(3.4, 1.6, { wheels: true, half: 0.12 }), W_ / 2, (L.zBL + L.zBR) / 2 - voidD, bRot);
+    // the two snake plants stand in the same void (sun + rain), beside the jemuran's left end
     // (the right end keeps the floor drain clear)
-    const stripZ = x => L.zBL + (L.zBR - L.zBL) * x / W_ - 0.065 - 0.3;
+    const stripZ = x => L.zBL + (L.zBR - L.zBL) * x / W_ - 0.065 - 0.2;
     put(floor0, F.snakePlant(0.85), 0.3, stripZ(0.3));
     put(floor0, F.snakePlant(0.7), 0.62, stripZ(0.62));
     // two round LED ceiling lights under the yard roof

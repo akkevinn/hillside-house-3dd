@@ -453,18 +453,21 @@ export function buildHouse(textures = {}, L, version = 'default') {
   wall(groups.wallsExt, 'z', X0, gfBack, zBL, 0, ybh, [], bwmat);
   wall(groups.wallsExt, 'z', X1, gfBack, zBR, 0, ybh, [], bwmat);
   const dx = W, dz = zBR - zBL, backLen = Math.hypot(dx, dz), backRot = -Math.atan2(dz, dx);
-  // the roofed yard's back wall runs up to roof level too, so the ONLY opening is the 60 cm
-  // strip in the roof along it (sun + air come straight down, not over the wall)
+  // the roofed yard's back wall runs up to roof level too, so the ONLY openings are the void
+  // + skylight bands in the roof along it (sun + air come straight down, not over the wall)
   const back = box(backLen, ybh, T, bwmat, { pos: [W / 2, ybh / 2, (zBL + zBR) / 2] });
   back.rotation.y = backRot; groups.wallsExt.add(back);
 
   /* ===== Default / Phase 1: roofed backyard ===== */
   if (yardRoof) {
-    // concrete roof from the rear of Lantai 2, top flush with the Lantai 2 floor, stopping
-    // 60 cm short of the (slanted) back wall: the last 60 cm of the yard is one full-width
-    // strip open to the sky, so the jemuran there gets sun + air. Lives in `structure` (not
-    // `roof`) so it shows in the default dollhouse view.
-    const GAP = 0.6;
+    // The yard roof has THREE bands, front to back:
+    //  1. solid concrete roof from the rear of Lantai 2 (top flush with the Lantai 2 floor),
+    //  2. a 40 cm SKYLIGHT band (clear polycarbonate on a black aluminium frame): sun through,
+    //     rain out — the jemuran rolls under it when nobody is home,
+    //  3. the last 40 cm along the slanted back wall: an open VOID (sun, air AND rain), closed
+    //     only by a security grille — the jemuran's spot when someone is home.
+    // Lives in `structure` (not `roof`) so it shows in the default dollhouse view.
+    const VOID = 0.4, SKY = 0.4, GAP = VOID + SKY;
     const sh = new THREE.Shape();
     sh.moveTo(X0, -f2Back); sh.lineTo(X1, -f2Back); sh.lineTo(X1, -(zBR - GAP)); sh.lineTo(X0, -(zBL - GAP)); sh.closePath();
     const rs = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: SLAB, bevelEnabled: false }), mat(0xd6d2c8, { rough: 0.9 }));
@@ -472,23 +475,29 @@ export function buildHouse(textures = {}, L, version = 'default') {
     rs.position.y = FH - SLAB; rs.castShadow = rs.receiveShadow = true;
     groups.structure.add(rs);
 
-    // The 60 cm open strip, in a frame that follows the slanted back wall
-    // (local x = along the wall, local z = across the strip toward the wall).
+    // Bands in a frame that follows the slanted back wall (local x = along the wall, local
+    // z = across the band, +z toward the wall). d0..d1 = distance from the back-wall centreline.
     const ang = -Math.atan2(zBR - zBL, X1 - X0), sLen = Math.hypot(X1 - X0, zBR - zBL) - T;
-    const sDep = (GAP - T / 2) * Math.cos(ang), zMid = (zBL + zBR) / 2;
-    const strip = (y) => { const g = new THREE.Group(); g.position.set((X0 + X1) / 2, y, zMid - GAP + sDep / 2); g.rotation.y = ang; groups.structure.add(g); return g; };
+    const zMid = (zBL + zBR) / 2, cosA = Math.cos(ang);
+    const band = (y, d0, d1) => { const g = new THREE.Group(); g.position.set((X0 + X1) / 2, y, zMid - (d0 + d1) / 2 * cosA); g.rotation.y = ang; groups.structure.add(g); g.dep = (d1 - d0) * cosA; return g; };
     const black = mat(0x1d1f22, { metal: 0.5, rough: 0.45 }), inox = mat(0xb8bdc2, { metal: 0.8, rough: 0.3 });
-    // security grille (teralis) laid across the gap at roof level: lets sun + air in, keeps
-    // people and cats out
-    const gr = strip(FH - 0.03);
-    [-sDep / 2 + 0.02, 0, sDep / 2 - 0.02].forEach(z => gr.add(box(sLen, 0.04, 0.03, black, { pos: [0, 0, z] })));
-    for (let x = -sLen / 2 + 0.06; x <= sLen / 2 - 0.05; x += 0.12) gr.add(box(0.016, 0.03, sDep - 0.03, black, { pos: [x, 0, 0], cast: false }));
-    // drip edge under the roof edge so rain doesn't run back along the ceiling
-    strip(FH - SLAB - 0.025).add(box(sLen, 0.05, 0.03, black, { pos: [0, 0, -sDep / 2 + 0.015] }));
-    // long stainless slot drain on the floor along the back wall (the strip floor falls to it)
-    const dr = strip(0.012);
-    dr.add(box(sLen - 0.2, 0.006, 0.1, inox, { pos: [0, 0, sDep / 2 - 0.12], cast: false }));
-    for (let x = -sLen / 2 + 0.15; x < sLen / 2 - 0.12; x += 0.05) dr.add(box(0.012, 0.008, 0.08, mat(0x55585c), { pos: [x, 0.001, sDep / 2 - 0.12], cast: false }));
+    // 2. skylight: clear polycarbonate, a slight fall toward the void, on a black aluminium frame
+    const sk = band(FH - 0.01, VOID, GAP), skD = sk.dep;
+    const poly = box(sLen, 0.012, skD, mat(0xe4f1f7, { rough: 0.12, metal: 0.05, opacity: 0.32, side: THREE.DoubleSide }), { pos: [0, 0.006, 0], cast: false, receive: false });
+    poly.rotation.x = -0.05; sk.add(poly);
+    [-skD / 2 + 0.02, skD / 2 - 0.02].forEach(z => sk.add(box(sLen, 0.05, 0.04, black, { pos: [0, -0.02, z] })));
+    for (let x = -sLen / 2 + 0.02; x <= sLen / 2; x += sLen / 6) sk.add(box(0.04, 0.045, skD, black, { pos: [Math.min(x, sLen / 2 - 0.02), -0.02, 0] }));
+    // drip edge / small gutter lip under the skylight's low edge (it sheds into the void)
+    band(FH - 0.07, VOID, VOID + 0.03).add(box(sLen, 0.05, 0.03, black));
+    // 3. open void: security grille (teralis) at roof level — sun, air and rain come through,
+    // people and cats don't
+    const gr = band(FH - 0.03, T / 2, VOID), gD = gr.dep;
+    [-gD / 2 + 0.02, 0, gD / 2 - 0.02].forEach(z => gr.add(box(sLen, 0.04, 0.03, black, { pos: [0, 0, z] })));
+    for (let x = -sLen / 2 + 0.06; x <= sLen / 2 - 0.05; x += 0.12) gr.add(box(0.016, 0.03, gD - 0.03, black, { pos: [x, 0, 0], cast: false }));
+    // long stainless slot drain on the floor along the back wall (the void floor falls to it)
+    const dr = band(0.012, T / 2, VOID), dD = dr.dep;
+    dr.add(box(sLen - 0.2, 0.006, 0.1, inox, { pos: [0, 0, dD / 2 - 0.1], cast: false }));
+    for (let x = -sLen / 2 + 0.15; x < sLen / 2 - 0.12; x += 0.05) dr.add(box(0.012, 0.008, 0.08, mat(0x55585c), { pos: [x, 0.001, dD / 2 - 0.1], cast: false }));
   }
 
   /* ===== Phase 2 backyard: left column (kamar/shower/gudang) + laundry + open Taman ===== */
