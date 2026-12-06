@@ -1256,14 +1256,15 @@ export function gudang(w = 1.5, d = 1.5, h = 2.78) {
   };
   shelf(d - 0.45, false, 0.02, 0.02);                     // left wall, front part
   shelf(w - 0.04, true, 0.02, d - 0.42);                  // back wall
-  // boxes + bins on the shelves
-  [[0.2, 0.55, 0.3, 0xc9a06a], [0.2, 0.55, 0.75, 0xe9e2d4], [0.2, 1.0, 0.4, 0x3b3c3e], [0.2, 1.45, 0.6, 0xc9a06a],
-   [0.4, 0.55, d - 0.22, 0x7c8a6a], [0.85, 0.55, d - 0.22, 0xc9a06a], [1.2, 1.0, d - 0.22, 0xe9e2d4], [0.6, 1.45, d - 0.22, 0x3b3c3e], [1.1, 1.9, d - 0.22, 0xc9a06a]]
-    .forEach(([x, y, z, c]) => g.add(box(0.32, 0.26, 0.3, c, { pos: [x, y + 0.13, z] })));
-  // folding step ladder leaning by the door, a broom and a bucket
-  const lad = G(box(0.42, 1.5, 0.03, mat(0xb8bdc2, { metal: 0.6, rough: 0.4 }), { pos: [0, 0.75, 0] })); lad.position.set(w - 0.3, 0.1, 0.7); lad.rotation.set(0.12, Math.PI / 2, 0); g.add(lad);
-  g.add(cyl(0.012, 0.012, 1.3, 0x8a5a36, { pos: [0.75, 0.75, 0.55], seg: 6 }));
-  g.add(cyl(0.14, 0.12, 0.28, 0x4a6075, { pos: [0.9, 0.24, 0.85], seg: 16 }));
+  // TIDY: matching storage bins in neat rows (rattan-look below, light grey above), labels facing out
+  const bin = (x, y, z, c, rotY = 0) => { const b = G(box(0.34, 0.26, 0.32, c, { pos: [0, 0.13, 0] }), box(0.12, 0.04, 0.005, 0xf4f1ea, { pos: [0, 0.17, 0.161] })); b.position.set(x, y, z); b.rotation.y = rotY; g.add(b); };
+  [0.35, 0.8].forEach((y, r) => [0.25, 0.65].forEach(z => bin(0.2, 0.1 + y + 0.01, z, r ? 0xd9d6cf : 0xc8a46e, Math.PI / 2)));
+  [1.25, 1.7].forEach(y => [0.25, 0.65].forEach(z => bin(0.2, 0.1 + y + 0.01, z, 0xd9d6cf, Math.PI / 2)));
+  [0.35, 0.8, 1.25, 1.7].forEach((y, r) => [0.25, 0.65, 1.05].forEach(x => bin(x, 0.1 + y + 0.01, d - 0.22, r < 2 ? 0xc8a46e : 0xd9d6cf)));
+  // tools hung neatly on the inside of the right wall: folding ladder flat on two hooks, broom + mop
+  g.add(box(0.03, 1.5, 0.42, mat(0xb8bdc2, { metal: 0.6, rough: 0.4 }), { pos: [w - 0.03, 0.95, 0.75] }));
+  [0.55, 0.95].forEach(z => g.add(box(0.06, 0.02, 0.02, blk, { pos: [w - 0.03, 1.72, z] })));
+  [[0.3, 0x8a5a36], [0.42, 0x4a6075]].forEach(([z, c]) => g.add(cyl(0.012, 0.012, 1.25, c, { pos: [w - 0.05, 0.8, z], seg: 6 })));
   return g;
 }
 

@@ -255,18 +255,19 @@ function furnish(L, floor0, floor1, labels, lights) {
     // Home: under the 60 cm open VOID by the back wall (shown). Away: rolled 60 cm forward under
     // the 60 cm SKYLIGHT band (sun, no rain). Lines 18 cm apart, so they sit inside one band.
     const bRot = Math.atan2(L.zBL - L.zBR, L.W), voidD = 0.075 + 0.3;
-    put(floor0, F.jemuran(3.4, 1.6, { wheels: true, half: 0.18 }), W_ / 2, (L.zBL + L.zBR) / 2 - voidD, bRot);
-    // the two snake plants stand in the same void (sun + rain), beside the jemuran's left end
-    // (the right end keeps the floor drain clear)
-    const stripZ = x => L.zBL + (L.zBR - L.zBL) * x / W_ - 0.065 - 0.3;
-    // STORAGE WALL instead of a gudang room (user's call): full-height built-in cabinets, 3 m
-    // long x 60 cm deep, on the side wall away from the laundry. It starts ~1 m back from the
-    // house so the backyard door (x 0.7-1.6) swings and opens onto clear floor, and ends just
-    // before the skylight band, fully under the solid roof.
-    const sEnd = L.zBL + (L.zBR - L.zBL) * 0.7 / W_ - 1.2 - 0.08, sLen = 3.0;
-    put(floor0, F.storageWall(sLen, FH - 0.22 - 0.1 - 0.02, 0.6), 0.065 + 0.3, sEnd - sLen / 2, Math.PI / 2);
-    put(floor0, F.snakePlant(0.85), 0.3, stripZ(0.3));
-    put(floor0, F.snakePlant(0.7), 0.62, stripZ(0.62));
+    // CLEAN back strip, left to right: GUDANG | JEMURAN | PLANTS — nothing hidden behind anything.
+    const backZ = x => L.zBL + (L.zBR - L.zBL) * x / W_;               // back-wall centreline at x
+    const jX0 = 1.85, jX1 = 4.35, jX = (jX0 + jX1) / 2;                 // jemuran right of the gudang
+    put(floor0, F.jemuran(jX1 - jX0, 1.6, { wheels: true, half: 0.18 }), jX, backZ(jX) - voidD, bRot);
+    const stripZ = x => backZ(x) - 0.065 - 0.3;
+    // GUDANG 1.5 x 1.5 m inside, back-left corner. Its back wall sits on the line where the open
+    // void starts, so its rear ~half is under the CLEAR SKYLIGHT (daylight inside, no rain) and the
+    // front half under the solid roof. Door faces the house; walls run up to the skylight frame.
+    const gOutX = 0.065 + 1.5 + 0.08, gBack = backZ(gOutX) - 0.6 - 0.025;
+    put(floor0, F.gudang(1.5, 1.5, FH - 0.03), 0.065, gBack - 0.08 - 1.5);
+    // two snake plants at the jemuran's right end, in the open void (sun + rain), in full view
+    put(floor0, F.snakePlant(0.85), 4.55, stripZ(4.55));
+    put(floor0, F.snakePlant(0.7), 4.8, stripZ(4.8));
     // two round LED ceiling lights under the yard roof
     [[1.6, zW + 2.2], [3.4, zW + 3.6]].forEach(([x, z]) => { put(floor0, F.ceilingLight(FH - 0.22), x, z); lampAt(floor0, x, FH - 0.4, z, 0xfff1dc, 6); });
   }
