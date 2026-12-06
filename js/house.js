@@ -144,8 +144,8 @@ function ceiling(group, x0, x1, z0, z1, y) {
 // by the stair box, so every tread is a polygon: C -> where its front ray meets the box -> any
 // box corners it wraps -> where its back ray meets the box. 11 treads + the landing = 12 risers
 // of 0.25 m (plan: "+0.25"). Open steel frame like the real stair (white square tube, dark
-// treads); the treads over the right side are closed underneath as a storage room with a
-// sliding door facing the kitchen.
+// treads); the treads over the right side are closed underneath as a custom storage cabinet,
+// entirely under the stair, with its door on the free side beside the stair foot.
 function buildWinderStair(group, L, FH) {
   const S = L.ST, C = { x: S.cx, z: S.cz };
   const R = { x0: S.x0, x1: S.x1 - T / 2, z0: S.z0 + T / 2, z1: S.z1 };
@@ -194,11 +194,12 @@ function buildWinderStair(group, L, FH) {
   }
   post(C, 0, FH + 0.95, 0.06);                                                // centre newel
 
-  // sliding storage door on the back face (toward the kitchen) + top track
-  const dx0 = C.x + 0.15, dx1 = R.x1 - 0.08, dz = R.z1 + 0.025;
-  group.add(box(dx1 - dx0, 2.0, 0.03, mat(0xd9cdb8, { rough: 0.6 }), { pos: [(dx0 + dx1) / 2, 1.02, dz] }));
-  group.add(box(dx1 - dx0 + 0.1, 0.03, 0.05, mat(0x8c9096, { metal: 0.6, rough: 0.4 }), { pos: [(dx0 + dx1) / 2, 2.06, dz + 0.01] }));
-  group.add(box(0.025, 0.3, 0.03, mat(0x2b2d30, { metal: 0.5 }), { pos: [dx0 + 0.08, 1.05, dz + 0.03] }));   // pull
+  // storage door: on the cabinet's LEFT face (the line x = cx under the top treads), opening
+  // onto the free floor wedge beside the foot of the stair. The kitchen side stays clear for
+  // the fridge, which stands right behind the cabinet.
+  const dz0 = C.z + 0.14, dz1 = R.z1 - 0.1, dxf = C.x - 0.02;
+  group.add(box(0.03, 2.0, dz1 - dz0, mat(0xd9cdb8, { rough: 0.6 }), { pos: [dxf, 1.02, (dz0 + dz1) / 2] }));
+  group.add(box(0.025, 0.04, 0.12, mat(0x2b2d30, { metal: 0.5 }), { pos: [dxf - 0.03, 1.02, dz1 - 0.1] }));   // handle
 
   // handrails on the open edges: down the left side (to the living/dining) and along the back
   // over the kitchen. Rail = 0.9 m above the tread at each frame post, with balusters.
