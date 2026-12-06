@@ -150,7 +150,19 @@ function furnish(L, floor0, floor1, labels, lights) {
     put(floor0, F.oakCoffeeTable(), 1.85, sz - 1.1);
     put(floor0, F.floorLamp(), 0.4, sz - 0.05, Math.PI / 2);
     put(floor0, F.rattanSideboard(1.3), 0.065 + 0.2, R.living.z0 + 0.75, Math.PI / 2);   // ends just before the sofa's return arm
-    put(floor0, F.wallDecor(), 0.07, R.living.z0 + 0.75, Math.PI / 2);
+    put(floor0, F.wallDecor({ led: true }), 0.07, R.living.z0 + 0.75, Math.PI / 2);
+    // LIGHTING + STYLING pass (inspiration video: warm layered 3000K LED):
+    // cove-light bulkheads on the left, front and back walls of the living/family space,
+    // LED strip under the sideboard top and the floating shelves, a large abstract canvas on the
+    // left wall above the sofa's return arm, warm lamps (night mode)
+    const cY0 = FH - 0.225, lw0 = 0.065, lw1 = L.splitX - 0.065, lz0 = R.living.z0 + 0.065, lz1 = L.zEnc - 0.065;
+    put(floor0, F.coveBand(lz1 - lz0, cY0, 0.35), lw0, (lz0 + lz1) / 2, Math.PI / 2);             // left wall, full depth
+    put(floor0, F.coveBand(lw1 - lw0, cY0, 0.3), (lw0 + lw1) / 2, lz0, 0);                          // front wall
+    put(floor0, F.coveBand(lw1 - lw0, cY0, 0.3), (lw0 + lw1) / 2, lz1, Math.PI);                    // back wall (garden side)
+    put(floor0, F.canvasArt(1.0, 0.8, 1.6), 0.065, sz - 1.1, Math.PI / 2);
+    put(floor0, F.box(1.2, 0.006, 0.015, 0xffffff, { emissive: 0xffc98a, emissiveIntensity: 1.2, cast: false }), 0.065 + 0.4, R.living.z0 + 0.75, Math.PI / 2, 0.64);
+    [[0.5, lz0 + 0.8], [0.5, sz - 1.1], [0.5, lz1 - 0.8], [2.6, lz0 + 0.5], [2.4, lz1 - 0.5]].forEach(([x, z]) => lampAt(floor0, x, cY0 - 0.3, z, 0xffcf96, 3.5));
+    lampAt(floor0, 0.75, 1.4, sz - 0.05, 0xffcf96, 2.5);                                            // floor lamp
     const cz = R.living.z0 + 0.065 + 0.04;                                                 // just inside the front wall
     put(floor0, F.sheerCurtain(0.4), 0.95, cz, 0);
     put(floor0, F.sheerCurtain(0.4), 2.2, cz, 0);

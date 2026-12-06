@@ -871,8 +871,9 @@ export function rattanSideboard(len = 1.4) {
 }
 
 // Framed botanical print + two slim floating oak shelves (for a wall facing +z).
-export function wallDecor() {
+export function wallDecor({ led = false } = {}) {
   const g = G();
+  if (led) [1.45, 1.8].forEach(y => g.add(box(0.46, 0.006, 0.015, LED(), { pos: [0.35, y - 0.016, 0.16], cast: false })));
   g.add(box(0.6, 0.8, 0.03, BLACK, { pos: [-0.35, 1.6, 0] }));
   g.add(box(0.52, 0.72, 0.01, 0xeeeadf, { pos: [-0.35, 1.6, 0.02] }));
   g.add(box(0.06, 0.5, 0.005, 0x4e7a35, { pos: [-0.35, 1.6, 0.03] }));
@@ -1206,5 +1207,16 @@ export function woodBlinds(w = 1.3, h = 1.4, top = 2.3) {
     const sl = box(w, 0.004, 0.05, wood, { pos: [0, y, 0.05], cast: true }); sl.rotation.x = 0.55; g.add(sl);
   }
   [-w / 3, w / 3].forEach(x => g.add(box(0.008, h, 0.004, 0xd9c7a8, { pos: [x, top - h / 2, 0.075], cast: false })));  // ladder tapes
+  return g;
+}
+
+// Large abstract canvas in a slim black frame (earthy beige / charcoal / terracotta / olive).
+// Wall at -z, centre at height y.
+export function canvasArt(w = 1.0, h = 0.8, y = 1.6) {
+  const g = G(), cz = 0.02;
+  g.add(box(w, h, 0.04, BLACK, { pos: [0, y, cz] }));
+  g.add(box(w - 0.05, h - 0.05, 0.01, 0xece6da, { pos: [0, y, cz + 0.022] }));
+  [[-0.22, 0.1, 0.36, 0.3, 0xc9b79c], [0.15, 0.12, 0.26, 0.22, 0x3b3c3e], [0.05, -0.15, 0.5, 0.12, 0xb5653f], [-0.3, -0.2, 0.14, 0.18, 0x6b7a4a]]
+    .forEach(([x, yy, ww, hh, c]) => g.add(box(ww * w, hh * h / 0.8, 0.005, c, { pos: [x * w, y + yy * h / 0.8, cz + 0.03] })));
   return g;
 }
