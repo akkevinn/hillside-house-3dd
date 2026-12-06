@@ -990,24 +990,84 @@ export function libraryShelf(w = 1.8, h = 2.7, bottom = 0) {
 
 // Small makeup table: oak top on slim black legs, one drawer, round LED mirror on the wall
 // above, a few bottles, and an upholstered round stool in front (+z).
-export function vanity(w = 0.9) {
+export function vanity(w = 0.9, { tableMirror = false, stoolZ = 0.42 } = {}) {
   const g = G(), d = 0.42, o = mat(OAK, { rough: 0.55 }), blk = mat(BLACK, { metal: 0.5, rough: 0.45 });
   g.add(box(w, 0.035, d, o, { pos: [0, 0.75, 0] }));
   g.add(box(w - 0.1, 0.12, d - 0.04, o, { pos: [0, 0.67, 0] }));                         // drawer
   g.add(box(0.12, 0.012, 0.01, 0x8a6a3a, { pos: [0, 0.67, d / 2 - 0.015], metal: 0.6 }));
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => g.add(box(0.025, 0.73, 0.025, blk, { pos: [sx * (w / 2 - 0.04), 0.365, sz * (d / 2 - 0.04)] })));
+  if (tableMirror) {
+    // round standing mirror on a black stand, on the table (the wall behind is a window)
+    g.add(box(0.2, 0.015, 0.12, blk, { pos: [0, 0.775, -0.1] }));
+    g.add(box(0.02, 0.22, 0.02, blk, { pos: [0, 0.88, -0.1] }));
+    const fr = cyl(0.2, 0.2, 0.02, blk, { pos: [0, 1.18, -0.1], seg: 36 }); fr.rotation.x = Math.PI / 2 - 0.08; g.add(fr);
+    const mi = cyl(0.185, 0.185, 0.01, mat(0xd9e2e6, { metal: 0.9, rough: 0.05 }), { pos: [0, 1.18, -0.088], seg: 36, cast: false }); mi.rotation.x = Math.PI / 2 - 0.08; g.add(mi);
+  } else {
   // round mirror with a warm LED halo, on the wall
   const mz = -d / 2 + 0.01;
   const halo = cyl(0.34, 0.34, 0.01, mat(0xffffff, { emissive: 0xffe6c4, emissiveIntensity: 0.6 }), { pos: [0, 1.38, mz], seg: 40, cast: false });
   halo.rotation.x = Math.PI / 2; g.add(halo);
   const mirror = cyl(0.31, 0.31, 0.02, mat(0xd9e2e6, { metal: 0.9, rough: 0.05 }), { pos: [0, 1.38, mz + 0.012], seg: 40, cast: false });
   mirror.rotation.x = Math.PI / 2; g.add(mirror);
+  }
   [[-0.3, 0.1, 0xe9e4da], [-0.22, 0.07, 0xc9b79c], [-0.14, 0.12, 0xb5653f], [0.28, 0.05, 0xf4f1ea]].forEach(([x, hh, c]) =>
     g.add(cyl(0.022, 0.022, hh, c, { pos: [x, 0.77 + hh / 2, -0.08], seg: 10, rough: 0.35 })));
   g.add(box(0.22, 0.04, 0.16, RATTAN, { pos: [0.22, 0.79, -0.05] }));                    // small rattan tray
   // stool
-  g.add(cyl(0.2, 0.2, 0.1, 0xc9b79c, { pos: [0, 0.45, 0.42], seg: 24, rough: 0.97 }));
-  g.add(cyl(0.02, 0.02, 0.4, blk, { pos: [0, 0.2, 0.42], seg: 8 }));
-  g.add(cyl(0.16, 0.16, 0.015, blk, { pos: [0, 0.008, 0.42], seg: 20 }));
+  g.add(cyl(0.2, 0.2, 0.1, 0xc9b79c, { pos: [0, 0.45, stoolZ], seg: 24, rough: 0.97 }));
+  g.add(cyl(0.02, 0.02, 0.4, blk, { pos: [0, 0.2, stoolZ], seg: 8 }));
+  g.add(cyl(0.16, 0.16, 0.015, blk, { pos: [0, 0.008, stoolZ], seg: 20 }));
+  return g;
+}
+
+// Big oak wardrobe, 60 cm deep, flush oak doors with woven rattan cane inserts and slim black
+// bar handles; a plinth and a shadow-gap top. `doors` defaults to one per ~45 cm.
+export function oakWardrobe(w = 1.2, h = 2.6, doors = 0) {
+  const g = G(), d = 0.6, o = mat(OAK, { rough: 0.55 }), rt = mat(RATTAN, { rough: 0.95 }), blk = mat(BLACK, { metal: 0.5, rough: 0.45 });
+  g.add(box(w, h - 0.08, d, o, { pos: [0, 0.08 + (h - 0.08) / 2, 0] }));
+  g.add(box(w - 0.04, 0.08, d - 0.05, BLACK, { pos: [0, 0.04, -0.02] }));               // recessed plinth
+  const n = doors || Math.max(1, Math.round(w / 0.45)), dw = w / n;
+  for (let i = 0; i < n; i++) {
+    const x = -w / 2 + (i + 0.5) * dw;
+    g.add(box(dw - 0.006, h - 0.1, 0.02, o, { pos: [x, 0.09 + (h - 0.1) / 2, d / 2 + 0.01] }));
+    g.add(box(dw - 0.12, h * 0.42, 0.006, rt, { pos: [x, 0.09 + h * 0.62, d / 2 + 0.022] }));   // cane panel
+    const hx = x + (i % 2 ? -1 : 1) * (dw / 2 - 0.05);
+    g.add(box(0.014, 0.35, 0.02, blk, { pos: [hx, 1.05, d / 2 + 0.035] }));
+  }
+  return g;
+}
+
+// Display cabinet (not a full library): closed rattan-door base, open oak shelves above for
+// framed photos, ceramics, a woven basket and only a few books.
+export function displayShelf(w = 1.8, h = 2.1) {
+  const g = G(), d = 0.3, o = mat(OAK, { rough: 0.55 }), rt = mat(RATTAN, { rough: 0.95 });
+  const cab = 0.75;
+  g.add(box(w, cab, d, o, { pos: [0, cab / 2, 0] }));
+  const cols = Math.max(1, Math.round(w / 0.6)), cw = w / cols;
+  for (let c = 0; c < cols; c++) g.add(box(cw - 0.05, cab - 0.12, 0.01, rt, { pos: [-w / 2 + (c + 0.5) * cw, cab / 2, d / 2 + 0.002] }));
+  g.add(box(w + 0.02, 0.03, d + 0.02, o, { pos: [0, cab + 0.015, 0.01] }));
+  [-1, 1].forEach(s => g.add(box(0.03, h - cab, d - 0.02, o, { pos: [s * (w / 2 - 0.015), cab + (h - cab) / 2, -0.01] })));
+  for (let c = 1; c < cols; c++) g.add(box(0.025, h - cab, d - 0.02, o, { pos: [-w / 2 + c * cw, cab + (h - cab) / 2, -0.01] }));
+  const ys = [cab + 0.03, cab + 0.47, cab + 0.9, h - 0.03];
+  ys.slice(1).forEach(y => g.add(box(w, 0.03, d - 0.02, o, { pos: [0, y, -0.01] })));
+  const frame = (x, y, ww, hh, fc, pc) => {
+    const f = G(box(ww, hh, 0.02, fc, { pos: [0, hh / 2, 0] }), box(ww - 0.04, hh - 0.04, 0.005, pc, { pos: [0, hh / 2, 0.012] }));
+    f.position.set(x, y, -0.02); f.rotation.x = -0.1; g.add(f);
+  };
+  const books = (x0, y, n) => { let x = x0; for (let i = 0; i < n; i++) { const bw = 0.03 + (i % 3) * 0.01, bh = 0.22 + (i % 2) * 0.05; g.add(box(bw, bh, 0.2, [0xe9e2d4, 0xb5653f, 0x7c8a6a, 0x3b3c3e, 0xc9b79c][i % 5], { pos: [x + bw / 2, y + bh / 2, 0], cast: false })); x += bw + 0.004; } };
+  const vase = (x, y, r, hh, c) => g.add(cyl(r * 0.8, r, hh, c, { pos: [x, y + hh / 2, 0], seg: 16, rough: 0.4 }));
+  const basket = (x, y, ww) => g.add(box(ww, 0.22, 0.24, RATTAN, { pos: [x, y + 0.11, 0], rough: 0.95 }));
+  // per shelf: a mix, no shelf full of books
+  const L = -w / 2, step = cw;
+  for (let c = 0; c < cols; c++) {
+    const cx = L + (c + 0.5) * step;
+    [ys[0], ys[1], ys[2]].forEach((y, r) => {
+      const k = (c + r) % 4;
+      if (k === 0) { frame(cx - 0.12, y, 0.22, 0.28, BLACK, 0xd9c7a8); vase(cx + 0.14, y, 0.06, 0.18, 0xe9e4da); }
+      else if (k === 1) { books(cx - 0.22, y, 5); vase(cx + 0.15, y, 0.07, 0.12, 0xb5653f); }
+      else if (k === 2) { basket(cx, y, step - 0.18); }
+      else { frame(cx - 0.05, y, 0.3, 0.22, OAK, 0xa9b7c2); frame(cx + 0.17, y, 0.16, 0.2, BLACK, 0xc9a48a); }
+    });
+  }
   return g;
 }
