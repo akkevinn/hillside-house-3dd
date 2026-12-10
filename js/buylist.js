@@ -7,8 +7,8 @@ const BUDGET = 60_000_000;
 
 // The first Rp 60 jt (decided 2026-12-06): what to buy first, at budget picks.
 export const FIRST60 = [
-  { item: 'Carport canopy', pick: 'Alderon / solar polycarbonate on hollow steel, tie rods', price: 11_000_000 },
-  { item: 'Backyard roof, solid part only', pick: 'Light roof (spandek/alderon on steel) + foil insulation; last 1.2 m left open for the skylight and grille later', price: 11_000_000 },
+  { item: 'Carport canopy', pick: 'Alderon twin wall on galvanised hollow steel, tie rods, no posts', price: 12_000_000 },
+  { item: 'Backyard roof, solid part only', pick: 'Spandek pasir on baja ringan + foil insulation + gutter, ~6.2 × 5 m (31 m²); last 1.2 m left open for the skylight and grille later', price: 11_000_000 },
   { item: 'Curtains: front window + master', pick: 'Custom blackout full coating, ceiling rail + install', price: 5_000_000 },
   { item: 'Master bed', pick: 'Mid-range king mattress + simple platform/divan', price: 8_000_000 },
   { item: 'Refrigerator', pick: '2-door, ~250–300 L', price: 4_500_000 },
