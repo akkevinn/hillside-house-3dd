@@ -9,7 +9,7 @@ const BUDGET = 60_000_000;
 export const FIRST60 = [
   { item: 'Carport canopy', pick: 'Alderon / solar polycarbonate on hollow steel, tie rods', price: 11_000_000 },
   { item: 'Backyard roof, solid part only', pick: 'Light roof (spandek/alderon on steel) + foil insulation; last 1.2 m left open for the skylight and grille later', price: 11_000_000 },
-  { item: 'Curtains: ground floor + master', pick: 'Ready-made sheer; blackout for the master', price: 4_500_000 },
+  { item: 'Curtains: front window + master', pick: 'Custom blackout full coating, ceiling rail + install', price: 5_000_000 },
   { item: 'Master bed', pick: 'Mid-range king mattress + simple platform/divan', price: 8_000_000 },
   { item: 'Refrigerator', pick: '2-door, ~250–300 L', price: 4_500_000 },
   { item: 'Basic kitchen set', pick: 'Minimal oak-top set with sink + 2-burner gas hob', price: 5_500_000 },
