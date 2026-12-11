@@ -8,7 +8,7 @@ const BUDGET = 60_000_000;
 // The first Rp 60 jt (decided 2026-12-06): what to buy first, at budget picks.
 export const FIRST60 = [
   { item: 'Carport canopy', pick: 'Alderon twin wall on galvanised hollow steel, tie rods, no posts', price: 12_000_000 },
-  { item: 'Backyard roof, solid part only', pick: 'Spandek pasir on baja ringan + foil insulation + gutter, ~6.2 × 5 m (31 m²); last 1.2 m left open for the skylight and grille later', price: 11_000_000 },
+  { item: 'Backyard roof, solid part only', pick: 'Spandek pasir on baja ringan + foil insulation + gutter, ~3.7–4.4 × 5 m (~20 m², from the Lantai 2 overhang to the skylight); last 1.2 m left open for the skylight and grille later', price: 8_000_000 },
   { item: 'Curtains: front window + master', pick: 'Custom blackout full coating, ceiling rail + install', price: 5_000_000 },
   { item: 'Master bed', pick: 'Mid-range king mattress + simple platform/divan', price: 8_000_000 },
   { item: 'Refrigerator', pick: '2-door, ~250–300 L', price: 4_500_000 },
@@ -43,7 +43,7 @@ export const FULL = [
     ['King bedding set', 'Master', 2e6, 3.5e6],
     ['Dining set: table + 4 rattan chairs', 'Backyard', 3e6, 5.5e6],
     ['Water heater', 'Bathroom', 2e6, 3.5e6],
-    ['Carport canopy (~5 × 2.9 m)', 'Facade', 10e6, 25e6],
+    ['Carport canopy (~5 × 2.5 m)', 'Facade', 10e6, 25e6],
   ] },
   { tier: '2 First month', note: 'Comfort and work', items: [
     ['L-sofa, dark charcoal performance fabric', 'Living', 7e6, 12e6],
